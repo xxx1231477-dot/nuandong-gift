@@ -243,7 +243,7 @@ dialog::backdrop{background:rgba(10,14,20,.55)}
         <input id="chat-input" type="text" autocomplete="off" placeholder="例如：送閨蜜 500 內 她喜歡可愛的東西">
         <button class="btn btn-main" type="submit">幫我挑</button>
       </form>
-      <p class="chat-note">小幫手由 Google Gemini 免費版協助回答，你輸入的內容可能會被用來改進 Google 的服務，請不要輸入姓名、電話等個人資料。</p>
+      <p class="chat-note">小幫手由 Google Gemini 協助回答。你輸入的問題會匿名記錄，用來改善推薦，也可能被用來改進 Google 的服務，請不要輸入姓名、電話等個人資料。</p>
     </div>
   </section>
   <div class="disclose" role="note"><b>先說清楚</b><span>頁面上所有「到蝦皮看看」都是我的蝦皮分潤連結。透過連結購買，你付的價格不變，我會拿到一小部分分潤。價格、評分、銷量是整理時（2026 年 11 月底）的蝦皮資料，實際以商品頁為準。</span></div>
@@ -526,10 +526,14 @@ function openItem(it){
   $('#d-fit').textContent=it.f;
   $('#d-spec').textContent=it.s;
   $('#d-price').innerHTML=priceHTML(it);
-  $('#d-go').href=it.u||(S+it.k);
+  $('#d-go').href=it.u||(S+it.k);$('#d-go').dataset.k=it.k;
   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
 }
 $('#d-close').addEventListener('click',()=>dlg.close());
+// 匿名統計：瀏覽一次、點去蝦皮
+function track(o){try{const b=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'}));else fetch('/api/track',{method:'POST',body:b,keepalive:true});}catch(e){}}
+try{if(!sessionStorage.getItem('xw-v')){sessionStorage.setItem('xw-v','1');track({t:'view'});}}catch(e){track({t:'view'});}
+$('#d-go').addEventListener('click',()=>{const k=$('#d-go').dataset.k;if(k)track({t:'click',k});});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 
 // hero stack

@@ -1,5 +1,6 @@
 // 選物小幫手的 AI 後端：把訪客的一句話和候選商品交給 Gemini，請它挑出最適合的幾樣。
 // 金鑰放在 Netlify 環境變數 GEMINI_API_KEY，不會出現在網頁上。
+import { bump, pushQ, today } from "../lib/stats.mjs";
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
 const hits = new Map(); // 簡單的每分鐘次數限制（同一台機器內）
 
@@ -19,6 +20,7 @@ export default async (req, context) => {
   const q = String(body.q || "").slice(0, 200).trim();
   const items = Array.isArray(body.items) ? body.items.slice(0, 40) : [];
   if (!q || !items.length) return json({ error: "empty" }, 400);
+  try { await bump("a-" + today()); await pushQ(q, "ai"); } catch {}
 
   const list = items.map((i) => `${i.id}｜${String(i.n).slice(0, 40)}｜$${i.pr}｜${i.a}｜${String(i.t || "").slice(0, 40)}`).join("\n");
   const prompt = `你是台灣選物網站「暖冬選物櫃」的選物小幫手，用台灣繁體中文、口語、親切地回答，稱呼訪客用「你」。

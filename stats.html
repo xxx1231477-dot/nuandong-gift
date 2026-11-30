@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>暖冬選物櫃 統計</title>
+<style>
+:root{--bg:#f4f5f7;--s:#fff;--ink:#16202e;--mu:#5f6b7a;--line:#e3e6eb;--ac:#ef5b2a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--s:#18202a;--ink:#e9edf2;--mu:#9aa6b4;--line:#28323e;--ac:#ff7a4a}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:24px max(16px,env(safe-area-inset-left))}
+.w{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:24px}.box{background:var(--s);border-radius:16px;padding:18px;border:1px solid var(--line)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi div{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:14px}.kpi b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mu);font-weight:500}td.n{text-align:right;font-variant-numeric:tabular-nums}
+input,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--s);color:var(--ink)}button{background:var(--ac);color:#fff;border:0;cursor:pointer}
+.mu{color:var(--mu);font-size:13px}.scroll{overflow-x:auto}
+</style></head><body><div class="w">
+<h1>暖冬選物櫃 統計</h1>
+<form id="f" class="box" style="display:flex;gap:8px;flex-wrap:wrap"><input id="k" type="password" placeholder="輸入統計密碼（STATS_KEY）" style="flex:1;min-width:200px"><button>查看</button></form>
+<p id="msg" class="mu"></p>
+<div id="out" hidden>
+<div class="kpi" id="kpi"></div>
+<div class="box scroll"><h3 style="margin-top:0">最近 14 天</h3><table id="days"></table></div>
+<div class="box scroll"><h3 style="margin-top:0">被點去蝦皮最多的商品</h3><table id="clicks"></table></div>
+<div class="box scroll"><h3 style="margin-top:0">最近大家問了什麼（近 3 天）</h3><table id="qs"></table></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+let names={};
+async function load(key){
+  $('#msg').textContent='讀取中…';
+  try{if(!Object.keys(names).length){const h=await (await fetch('/')).text();const re=/(?:k:'|"k":")([A-Za-z0-9]+)(?:'|")[,][^}]*?(?:n:'|"n":")([^'"]+)/g;let m;while((m=re.exec(h)))names[m[1]]=m[2];}}catch(e){}
+  const r=await fetch('/api/stats?key='+encodeURIComponent(key));
+  if(r.status===401){$('#msg').textContent='密碼不對';return;}
+  if(r.status===503){$('#msg').textContent='Netlify 還沒設定 STATS_KEY';return;}
+  if(!r.ok){$('#msg').textContent='讀取失敗，稍後再試';return;}
+  try{localStorage.setItem('xw-sk',key)}catch(e){}
+  const j=await r.json();$('#msg').textContent='';$('#out').hidden=false;
+  const t=j.days[0],sum=k=>j.days.reduce((a,d)=>a+d[k],0);
+  $('#kpi').innerHTML=[['今天瀏覽',t.views],['今天提問',t.asks],['今天點去蝦皮',t.clicks],['14 天瀏覽',sum('views')],['14 天提問',sum('asks')],['14 天點擊',sum('clicks')]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  $('#days').innerHTML='<tr><th>日期</th><th class="n">瀏覽</th><th class="n">小幫手提問</th><th class="n">點去蝦皮</th></tr>'+j.days.map(d=>`<tr><td>${d.d}</td><td class="n">${d.views}</td><td class="n">${d.asks}</td><td class="n">${d.clicks}</td></tr>`).join('');
+  $('#clicks').innerHTML='<tr><th>商品</th><th class="n">點擊</th></tr>'+(j.clicks.length?j.clicks.map(c=>`<tr><td>${esc(names[c.k]||c.k)}</td><td class="n">${c.n}</td></tr>`).join(''):'<tr><td colspan="2" class="mu">還沒有點擊</td></tr>');
+  $('#qs').innerHTML='<tr><th>時間</th><th>問題</th></tr>'+(j.questions.length?j.questions.map(q=>`<tr><td style="white-space:nowrap">${q.d.slice(5)} ${q.t}</td><td>${esc(q.q)}</td></tr>`).join(''):'<tr><td colspan="2" class="mu">還沒有人問</td></tr>');
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();load($('#k').value)});
+try{const k=localStorage.getItem('xw-sk');if(k){$('#k').value=k;load(k);}}catch(e){}
+</script></body></html>
