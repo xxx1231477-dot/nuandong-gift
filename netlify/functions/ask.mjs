@@ -31,15 +31,22 @@ ${list}
 不要提到分潤、不要用表情符號、不要寫使用心得。`;
 
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 2048 },
-      }),
-    });
-    if (!r.ok) { let msg = ""; try { msg = (await r.json())?.error?.message || ""; } catch {} return json({ error: "upstream", status: r.status, msg: String(msg).slice(0, 160) }, 502); }
+    // 先關掉／壓低「思考」，回答比較快；不同版本的模型參數不同，依序嘗試
+    const thinkOpts = [{ thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
+    let r, lastMsg = "";
+    for (const t of thinkOpts) {
+      const gc = { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 4096 };
+      if (t) gc.thinkingConfig = t;
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: gc }),
+      });
+      if (r.ok) break;
+      try { lastMsg = (await r.clone().json())?.error?.message || ""; } catch {}
+      if (r.status !== 400 || !/think/i.test(lastMsg)) break;
+    }
+    if (!r.ok) return json({ error: "upstream", status: r.status, msg: String(lastMsg).slice(0, 160) }, 502);
     const data = await r.json();
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
     const m = text.match(/\{[\s\S]*\}/);

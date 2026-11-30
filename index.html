@@ -652,7 +652,7 @@ function recommend(q){
   if(realLikes.length){const hit=scored.filter(o=>o.why.length);out=hit.slice(0,6);}
   if(out.length<3){const cnt={};for(const o of out)cnt[o.i.a]=(cnt[o.i.a]||0)+1;
     for(const o of scored){if(out.includes(o))continue;if((cnt[o.i.a]||0)>=2&&scored.length>8)continue;cnt[o.i.a]=(cnt[o.i.a]||0)+1;out.push(o);if(out.length>=6)break;}}
-  return {money,whos,likes,nos,out,pool:pool.length,cands:scored.slice(0,40).map(o=>o.i)};
+  return {money,whos,likes,nos,out,pool:pool.length,cands:scored.slice(0,30).map(o=>o.i)};
 }
 function replyText(r,q){
   const parts=[];
@@ -696,7 +696,7 @@ function assistantInit(){
     let reply='',list=null;
     try{
       if(!r.cands.length)throw 0;
-      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
       const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
         body:JSON.stringify({q,items:r.cands.map(i=>({id:i.k,n:i.n,pr:i.pr,a:i.a,t:i.t}))})});
       clearTimeout(tm);
