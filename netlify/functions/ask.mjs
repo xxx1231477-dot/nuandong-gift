@@ -39,7 +39,7 @@ ${list}
         generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 600 },
       }),
     });
-    if (!r.ok) return json({ error: "upstream", status: r.status }, 502);
+    if (!r.ok) { let msg = ""; try { msg = (await r.json())?.error?.message || ""; } catch {} return json({ error: "upstream", status: r.status, msg: String(msg).slice(0, 160) }, 502); }
     const data = await r.json();
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
     const out = JSON.parse(text);
