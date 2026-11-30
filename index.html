@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="交換禮物、送男友女友、寒流保暖：選物小幫手依預算和送禮對象挑出評分高的蝦皮商品。本站連結為蝦皮分潤連結。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>暖冬選物櫃</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700;800&display=swap">
+<style>
+/* Layout: shop window. Hero with a three-photo gift stack, a big "help me pick" panel, a picks rail, then the full shelf. Tapping a product opens a detail sheet. */
+:root{
+  --bg:#f4f5f7;
+  --surface:#ffffff;
+  --ink:#16202e;
+  --muted:#5f6b7a;
+  --line:#e3e6eb;
+  --accent:#ef5b2a;      /* warm ember: CTAs and prices */
+  --accent-ink:#ffffff;
+  --accent-soft:#fdeae2;
+  --pine:#1d6a58;        /* tags, chips */
+  --pine-soft:#e1efea;
+  --star:#f2a516;
+  --shadow:0 1px 2px rgba(22,32,46,.06),0 8px 24px rgba(22,32,46,.06);
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Outfit","Noto Sans TC",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b;--surface:#18202a;--ink:#e9edf2;--muted:#9aa6b4;--line:#28323e;
+  --accent:#ff7a4a;--accent-ink:#1a0e08;--accent-soft:#3a2219;--pine:#6cc7ac;--pine-soft:#1c3530;--star:#f6b93b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b;--surface:#18202a;--ink:#e9edf2;--muted:#9aa6b4;--line:#28323e;
+  --accent:#ff7a4a;--accent-ink:#1a0e08;--accent-soft:#3a2219;--pine:#6cc7ac;--pine-soft:#1c3530;--star:#f6b93b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 64px;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.04em}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-style:normal;font-size:15px}
+.badge{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.eyebrow{font-size:13px;font-weight:700;color:var(--pine);letter-spacing:.14em}
+.hero h1{font-size:clamp(32px,5.4vw,54px);font-weight:900;letter-spacing:.01em;margin-top:10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:17px;max-width:30em;margin:16px 0 0}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:700;border-radius:14px;padding:13px 22px;font-size:16px}
+.btn-main{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.05)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}
+.facts div{display:flex;flex-direction:column}
+.facts b{font-family:var(--f-num);font-size:26px;line-height:1.1}
+.facts span{font-size:13px;color:var(--muted)}
+.stack{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;justify-self:center}
+.stack figure{position:absolute;margin:0;width:62%;border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);border:6px solid var(--surface);cursor:pointer}
+.stack figure img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.stack figure:nth-child(1){left:0;top:4%;transform:rotate(-6deg)}
+.stack figure:nth-child(2){right:0;top:0;transform:rotate(5deg)}
+.stack figure:nth-child(3){left:19%;bottom:0;transform:rotate(-1deg);z-index:2}
+.stack figcaption{position:absolute;left:10px;bottom:10px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.stack figcaption .num{color:var(--accent)}
+
+
+/* assistant */
+.assist{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;background:var(--ink);color:var(--surface);border-radius:28px;padding:28px}
+.assist .eyebrow{color:var(--accent)}
+.assist h2{font-size:28px;font-weight:900;margin-top:8px}
+.assist-side p{opacity:.8;margin:10px 0 18px}
+.starters{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.starter{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:12px;padding:8px 14px;cursor:pointer;text-align:left;font-size:14px}
+.starter:hover{border-color:var(--accent)}
+.chat{background:var(--surface);color:var(--ink);border-radius:20px;display:flex;flex-direction:column;min-height:420px;max-height:620px;min-width:0}
+.chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;border-radius:16px;padding:10px 14px;font-size:15px}
+.msg p{margin:0}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px;display:flex;flex-direction:column;gap:10px}
+.chat-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mini{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;border:0;background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;box-shadow:var(--shadow)}
+.mini img{grid-row:1/4;width:56px;height:56px;border-radius:8px;object-fit:cover}
+.mini .mn{font-weight:700;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .mw{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mp{font-size:14px;font-weight:800;color:var(--accent)}
+.chat-sugg{display:flex;gap:6px;flex-wrap:wrap}
+.sugg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+.chat-form .btn{padding:10px 18px;font-size:15px}
+.chat-note{margin:0;padding:0 14px 12px;font-size:12px;color:var(--muted)}
+.thinking{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:820px){.assist{grid-template-columns:1fr;padding:20px}.chat{min-height:380px}}
+
+/* disclosure */
+.disclose{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft);border-radius:16px;padding:14px 18px;font-size:14px}
+.disclose b{white-space:nowrap}
+
+/* finder */
+.finder{background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column;gap:20px}
+.finder-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.finder h2{font-size:26px;font-weight:900}
+.finder-head p{margin:4px 0 0;color:var(--muted)}
+.pick-rows{display:flex;flex-direction:column;gap:14px}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prow .lab{font-weight:700;width:3.5em;flex:none;font-size:14px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 16px;cursor:pointer;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.opt small{color:var(--muted);font-size:12px}
+.opt:hover{border-color:var(--pine)}
+.opt[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-soft);font-weight:700}
+.finder-note{margin:0;font-size:15px}
+.finder-note b{color:var(--accent)}
+
+/* sections */
+.sec{display:flex;flex-direction:column;gap:18px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.sec-head h2{font-size:26px;font-weight:900}
+.sec-head p{margin:2px 0 0;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap;font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--surface);box-shadow:none}
+select{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px}
+
+/* product cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;cursor:pointer;text-align:left;border:0;padding:0}
+.ph{position:relative;aspect-ratio:1/1;background:#fff;overflow:hidden}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.flag{position:absolute;left:10px;top:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.aisle{font-size:12px;font-weight:700;color:var(--pine);letter-spacing:.08em}
+.card h3{font-size:16px;font-weight:700;line-height:1.45}
+.tagline{margin:0;font-size:14px;color:var(--muted);flex:1}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.price{font-family:var(--f-num);font-weight:800;font-size:20px;color:var(--accent);white-space:nowrap}
+.price small{font-size:13px;font-weight:700}
+.price .up{font-family:var(--f-body);font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
+.rate{font-size:12px;color:var(--muted);white-space:nowrap}
+.rate .s{color:var(--star)}
+.more{font-size:13px;font-weight:700;color:var(--ink);margin-top:4px}
+.empty{grid-column:1/-1;color:var(--muted);padding:32px;text-align:center;border:1.5px dashed var(--line);border-radius:20px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .18s ease,box-shadow .18s ease}.card:hover{transform:translateY(-3px)}.ph img{transition:transform .3s ease}.card:hover .ph img{transform:scale(1.04)}}
+
+/* detail sheet */
+dialog{border:0;padding:0;border-radius:24px;max-width:860px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,20,.55)}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.sheet .ph{aspect-ratio:1/1}
+.sheet-body{padding:26px 26px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sheet-body h3{font-size:22px;font-weight:900}
+.sheet-body .desc{margin:0;font-size:15px;line-height:1.85}
+.kv{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:14px;padding:14px 16px;font-size:14px}
+.kv div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px}
+.kv dt{color:var(--muted);margin:0}
+.kv dd{margin:0}
+.sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto}
+.sheet-foot .price{font-size:26px}
+.fine{font-size:12px;color:var(--muted);margin:0}
+.close{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-size:20px;line-height:1;z-index:3}
+
+.bottom{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:6px}
+.bottom p{margin:0;max-width:62em}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:28px}
+  .stack{max-width:340px}
+  .sheet{grid-template-columns:1fr}
+  .sheet .ph{aspect-ratio:4/3}
+  .finder{padding:20px}
+}
+@media (max-width:480px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .body{padding:10px 12px 12px}
+  .card h3{font-size:14px}
+  .tagline{display:none}
+  .price{font-size:17px}
+  .meta{flex-direction:column;align-items:flex-start;gap:0}
+  .prow .lab{width:100%}
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="logo"><i aria-hidden="true">禮</i>暖冬選物櫃</div>
+    <span class="badge">2026 聖誕與年末送禮</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">交換禮物・送另一半・寒流保暖</div>
+      <h1>今年送什麼，<br><em>挑這幾樣</em>不踩雷</h1>
+      <p>從蝦皮評分 4.7 以上、賣出上千件的商品裡挑出 <span class="cnt">44</span> 件。選好送給誰和預算，馬上列出最適合的幾樣，每件都有完整介紹。</p>
+      <div class="hero-cta">
+        <a class="btn btn-main" href="#assist">問選物小幫手</a>
+        <a class="btn btn-ghost" href="#finder">用條件挑</a>
+        <a class="btn btn-ghost" href="#shelf">逛全部商品</a>
+      </div>
+      <div class="facts">
+        <div><b class="num cnt">44</b><span>件精選</span></div>
+        <div><b class="num">4.7+</b><span>蝦皮評分</span></div>
+        <div><b class="num">$12–2,580</b><span>每個預算都有</span></div>
+      </div>
+    </div>
+    <div class="stack" id="stack" aria-label="精選商品"></div>
+  </header>
+
+
+  <section class="assist" id="assist" aria-labelledby="assist-h">
+    <div class="assist-side">
+      <div class="eyebrow">選物小幫手</div>
+      <h2 id="assist-h">說說要送誰，我幫你挑</h2>
+      <p>打一句話就好，例如對象、預算、對方喜歡什麼，或是不要什麼。</p>
+      <div class="starters">
+        <button type="button" class="starter">送男友 1000 左右 他喜歡打遊戲</button>
+        <button type="button" class="starter">公司交換禮物 500 男女都有 不要香氛</button>
+        <button type="button" class="starter">送媽媽 怕冷 預算兩千</button>
+        <button type="button" class="starter">300 以內 送愛喝咖啡的同事</button>
+      </div>
+    </div>
+    <div class="chat">
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <form class="chat-form" id="chat-form">
+        <label for="chat-input" class="sr">輸入你的需求</label>
+        <input id="chat-input" type="text" autocomplete="off" placeholder="例如：送閨蜜 500 內 她喜歡可愛的東西">
+        <button class="btn btn-main" type="submit">幫我挑</button>
+      </form>
+      <p class="chat-note">小幫手由 Google Gemini 免費版協助回答，你輸入的內容可能會被用來改進 Google 的服務，請不要輸入姓名、電話等個人資料。</p>
+    </div>
+  </section>
+  <div class="disclose" role="note"><b>先說清楚</b><span>頁面上所有「到蝦皮看看」都是我的蝦皮分潤連結。透過連結購買，你付的價格不變，我會拿到一小部分分潤。價格、評分、銷量是整理時（2026 年 11 月底）的蝦皮資料，實際以商品頁為準。</span></div>
+
+  <section class="finder" id="finder" aria-labelledby="finder-h">
+    <div class="finder-head">
+      <div><h2 id="finder-h">幫我挑禮物</h2><p>點兩下就好，推薦的會排在最前面</p></div>
+    </div>
+    <div class="pick-rows">
+      <div class="prow" id="who-row"><span class="lab">送給</span></div>
+      <div class="prow" id="budget-row"><span class="lab">預算</span></div>
+    </div>
+    <p class="finder-note" id="finder-note"></p>
+    <div class="grid" id="finder-grid"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="pick-h">
+    <div class="sec-head"><div><h2 id="pick-h">這季最推</h2><p>想不到送什麼，就從這 10 件開始</p></div></div>
+    <div class="grid" id="pick-grid"></div>
+  </section>
+
+  <section class="sec" id="shelf" aria-labelledby="all-h">
+    <div class="sec-head">
+      <div><h2 id="all-h">整櫃商品</h2><p>點商品看完整介紹</p></div>
+      <div class="tools"><label for="sort" class="fine">排序</label>
+        <select id="sort"><option value="price">價格低到高</option><option value="price-d">價格高到低</option><option value="rate">評分高到低</option></select></div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="grid" id="all-grid"></div>
+  </section>
+
+  <footer class="bottom">
+    <p>分潤揭露：本站連結皆為蝦皮聯盟行銷分潤連結。商品介紹依蝦皮商品頁標示的規格、評分與銷量整理，不是使用心得。</p>
+    <p>有年齡標示的玩具請照商品頁建議年齡使用；3 歲以下幼兒請避開有小零件的商品。</p>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="d-name">
+  <button class="close" id="d-close" type="button" aria-label="關閉">×</button>
+  <div class="sheet">
+    <div class="ph"><img id="d-img" alt="" width="400" height="400"></div>
+    <div class="sheet-body">
+      <div class="aisle" id="d-aisle"></div>
+      <h3 id="d-name"></h3>
+      <div class="rate" id="d-rate"></div>
+      <p class="desc" id="d-desc"></p>
+      <dl class="kv">
+        <div><dt>適合送給</dt><dd id="d-fit"></dd></div>
+        <div><dt>規格重點</dt><dd id="d-spec"></dd></div>
+      </dl>
+      <div class="sheet-foot">
+        <span class="price" id="d-price"></span>
+        <a class="btn btn-main" id="d-go" target="_blank" rel="noopener sponsored">到蝦皮看看 →</a>
+      </div>
+      <p class="fine">分潤連結，價格不變。價格以蝦皮頁面為準。</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const S='https://s.shopee.tw/';
+// live: [price min, price max, sold, rating] from Shopee Affiliate, 2026-11-29
+const LIVE={"3g5WnZ7Xg7":[29,145,"10萬+",4.93],"5AuKaSyCEI":[19,49,"2萬+",4.94],"7KypAJVwYy":[49,89,"1萬+",4.91],"3Vm6bG8B12":[10,23,"7,000+",4.91],"BVed8Krma":[198,268,"10萬+",4.9],"5fqbBFUaZb":[99,288,"9萬+",4.92],"W8V1kJb6g":[39,59,"7萬+",4.91],"3Vm6bGGlnE":[160,630,"1萬+",4.89],"60TRZrb1Ga":[199,269,"2萬+",4.89],"5qA1NYbebf":[225,455,"7,000+",4.9],"qlLQMIKQm":[15,15,"1,000+",4.89],"3g5WnZG8SJ":[290,390,"3萬+",4.89],"2qWPo2JJ9A":[188,188,"3萬+",4.74],"3B9GCeI2TG":[68,299,"8,000+",4.93],"1W12DaONr2":[499,749,"8,000+",4.91],"30pq0LIfoF":[39,195,"70萬+",4.96],"gRvE3RYXx":[12,12,"70萬+",4.98],"6AmrmAJojE":[55,55,"20萬+",4.97],"5LDkmdMzQ1":[114,249,"10萬+",4.95],"5VXAywMM52":[79,79,"8,000+",4.98],"70LylhGe2V":[120,399,"40萬+",4.94],"6L6HyTJBOJ":[39,169,"8萬+",4.83],"9KjtXzGd8P":[99,179,"7萬+",4.94],"9KjtXzOKVA":[89,89,"1萬+",4.95],"7fbfYvE6gh":[11,17,"200萬+",4.97],"2qWPoB74xs":[13,13,"10萬+",4.92],"AKcQjpKWTK":[18,72,"2萬+",4.98],"3qOwzsFV7K":[130,130,"5萬+",4.98],"4fy3zY06FB":[11,50,"40萬+",4.94],"7AfOy0OsWk":[10,29,"10萬+",4.95],"AAJ0XWDSRU":[129,129,"10萬+",4.72],"2VtZPQKZpC":[289,509,"10萬+",4.95],"5fqbBFLik7":[10,10,"50萬+",4.91],"7VIFMcEk1c":[65,75,"10萬+",4.95],"2BGj0oDFiu":[699,699,"1,000+",4.97],"20xIoVDt3t":[1280,1280,"1萬+",4.95],"2La9D7CcNz":[198,269,"5萬+",4.89],"gRvE3Ixll":[399,769,"2萬+",4.92],"5LDkmddYcW":[185,187,"9,000+",4.9],"6AmrmASgYa":[139,259,"10萬+",4.9],"2VtZPQBz30":[810,1035,"1萬+",4.96],"1gKSPtF9jn":[38,38,"10萬+",4.98],"1CEQpLV7Z":[30,48,"7萬+",4.87],"Lp4pRKERf":[12,59,"2,000+",4.9],"AAJ0XWL9oH":[550,550,"3萬+",4.94],"6AmrmAaNvd":[289,519,"1萬+",4.88],"2gCzbjJwU9":[389,389,"6萬+",4.87],"9fMjwbN3pG":[1300,1550,"1萬+",4.95],"AKcQjpCp6Z":[850,850,"3萬+",4.97],"2La9D7LDAB":[599,819,"5萬+",4.9],"20xIoVMTq5":[278,278,"10萬+",4.93],"2BGj0oLqV6":[33,43,"1萬+",4.95],"6fj8N5HuiP":[198,269,"9萬+",4.93],"6VPiAmIY3K":[199,229,"10萬+",4.91],"60TRZrKS4D":[28,28,"30萬+",4.95],"1W12DaFn4i":[155,225,"7萬+",4.95],"6q2YZOHHNQ":[125,265,"1萬+",4.87],"5LDkmdVrFV":[399,799,"10萬+",4.95],"AUvqw8Jt8N":[1836,2560,"2萬+",4.98],"1Lhc1HP1C1":[195,195,"2萬+",4.99],"qlLQMQvCy":[359,1150,"5萬+",4.99],"114lcfQHs3":[129,529,"2萬+",4.97],"9zzaLDLn9E":[59,59,"9萬+",4.96],"7fbfYvUft4":[83,83,"8,000+",4.97],"3LSgOx8oM1":[2580,3980,"1萬+",4.96],"1Lhc1HGQPh":[179,179,"1萬+",4.96],"3B9GCe9Rgw":[45,45,"7,000+",4.97],"70LylhPVrj":[18,86,"8萬+",4.96],"6VPiAmRPsg":[175,200,"20萬+",4.98],"8AXw9qCCfo":[18,75,"50萬+",4.98],"7pv5lEDTLi":[31,33,"5萬+",4.94],"7KypAJFNMb":[40,40,"10萬+",4.97],"80EVxXCq0n":[31,37,"40萬+",4.97],"3LSgOxHP8D":[59,79,"7萬+",4.95],"8KrMM9BZKt":[39,89,"10萬+",4.98],"5fqbBFcHwc":[15,49,"1萬+",4.82],"60TRZrTJtZ":[59,85,"3萬+",4.96],"9V3JkINhAD":[445,499,"1萬+",4.95]};
+
+// k: link code, n: name, a: aisle, w: who, p: featured, t: one-line, d: intro, f: fit, s: spec
+const ITEMS=[
+{k:'2BGj0oDFiu',n:'分離式磁吸暖手寶',a:'保暖',w:['男友','女友','同事交換','長輩'],p:1,t:'一拉開變兩個，兩個人一人一半',
+ d:'平常磁吸合成一顆，要用時一拉就分成兩個，兩手各握一個，或分一個給旁邊的人。有數字顯示和三段恆溫，可以依天氣調整溫度。造型簡單，男生女生拿都不突兀，送情侶、送同事或交換禮物都適合。',
+ f:'怕冷的人、情侶、通勤族、交換禮物',s:'分離式磁吸設計｜數字顯示｜三檔恆溫'},
+{k:'20xIoVDt3t',n:'甲珍 KR3800J 雙人電熱毯',a:'保暖',w:['長輩','同事交換','自己'],p:1,t:'韓國原廠雙人尺寸，寒流最實用的大件禮',
+ d:'甲珍是韓國的電熱毯品牌，這款是雙人尺寸，一張床兩個人都蓋得到。寒流來時睡前先鋪著暖床，比整晚開暖氣省事。送爸媽長輩或怕冷的另一半很實用，預算在一千出頭。',
+ f:'爸媽長輩、怕冷的人、搬新家的朋友',s:'韓國原廠｜雙人尺寸｜型號 KR3800J'},
+{k:'2VtZPQBz30',n:'電熱熱敷墊（BSMI 認證）',a:'保暖',w:['長輩','同事交換','自己'],t:'肩頸腰都能敷，久坐上班族的冬天必備',
+ d:'可以敷在肩頸、腰或腹部，冬天坐在辦公桌前也能放腿上保暖。商品標示有 BSMI 認證並開立發票，買來送人比較安心。適合長時間久坐、常喊肩頸痠的上班族或長輩。',
+ f:'久坐上班族、長輩、生理期怕冷的女生',s:'BSMI 認證｜可熱敷肩頸腰部｜開發票'},
+{k:'2La9D7CcNz',n:'台灣製石墨烯發熱衣',a:'保暖',w:['長輩','男友','女友','自己'],p:1,t:'台灣製、男女款都有，200 元內的保暖首選',
+ d:'台灣製造的石墨烯遠紅外線發熱衣，當內搭穿在外套裡面，不會像毛衣那麼厚。有男款和女款，尺寸齊全。預算不高又想送實用的東西，或想幫全家一次添購冬衣，可以從這件開始。',
+ f:'怕冷的人、通勤族、爸媽長輩',s:'台灣製｜石墨烯遠紅外線｜男女款'},
+{k:'gRvE3Ixll',n:'卡皮巴拉珊瑚絨睡袍',a:'保暖',w:['同事交換','女友'],p:1,t:'造型討喜又保暖，拆開最有話題',
+ d:'加厚珊瑚絨睡袍，穿上就是一隻卡皮巴拉，也有草莓熊等造型。交換禮物時拆開很有話題，實際上冬天在家也真的穿得到。想送有趣但不浪費錢的禮物，選這件不容易出錯。',
+ f:'交換禮物、女友、閨蜜、宿舍生活',s:'加厚珊瑚絨｜多款造型｜台灣現貨'},
+{k:'5LDkmddYcW',n:'梨卡 珊瑚絨睡衣套裝',a:'保暖',w:['女友','自己'],t:'上衣加長褲一整套，冬天居家剛好',
+ d:'珊瑚絨上衣加長褲的成套睡衣，摸起來毛茸茸，冬天在家穿很暖。台灣現貨，隔日到貨。送女友、閨蜜或給自己換季都適合，價格不到 200 元。',
+ f:'女友、閨蜜、自己',s:'珊瑚絨｜上衣＋長褲套裝｜隔日到貨'},
+{k:'6AmrmASgYa',n:'178小舖 全防水機車防風手套',a:'保暖',w:['男友','同事交換'],t:'騎車通勤的人冬天一定用得到',
+ d:'全防水、防風、防滑的機車手套，冬天騎車手最容易凍到，有一雙好手套差很多。熱銷 10 萬件以上，價格親民。送每天騎車上班上學的男友或同事，很實在。',
+ f:'騎機車通勤的人、外送員、學生',s:'全防水｜防風防滑｜保暖'},
+{k:'1gKSPtF9jn',n:'韓國軍人大容量暖暖包',a:'保暖',w:['自己','同事交換'],t:'熱銷 10 萬件以上，湊單小加碼',
+ d:'韓國大邦的大容量暖暖包，也就是大家說的韓國軍人暖暖包。一包價格很低，適合湊單，或塞在禮物裡當小加碼。出門看跨年、爬山前多帶幾包很方便。',
+ f:'自己、湊單、戶外活動',s:'韓國大邦｜大容量｜單包販售'},
+{k:'1CEQpLV7Z',n:'HAUO 加厚羊絨保暖襪',a:'保暖',w:['自己','長輩'],t:'日系超厚中筒襪，買 5 送 1',
+ d:'日系加厚羊絨中筒襪，冬天在家或穿靴子都適合。商家有買 5 送 1 的活動，一次買幾雙送家人或分給同事都划算。腳冷的人收到會很實用。',
+ f:'怕腳冷的人、家人、湊單',s:'加厚羊絨｜中筒｜買 5 送 1'},
+{k:'Lp4pRKERf',n:'穿戴式暖腳貼',a:'保暖',w:['自己'],t:'腳冷救星，十幾塊就能送',
+ d:'可以貼在鞋墊或直接穿戴的自發熱暖腳貼，出門前貼上，腳底暖一整段時間。單價很低，適合當小禮物或放在交換禮物裡加料。',
+ f:'手腳冰冷的人、戶外活動',s:'自發熱｜穿戴式｜單價低'},
+
+{k:'AAJ0XWL9oH',n:'JV3C BH03AE 主動降噪耳機',a:'3C',w:['男友','女友','同事交換'],p:1,t:'ANC 主動降噪，通勤追劇都好用',
+ d:'真無線藍牙耳機，有 ANC 主動降噪和 ENC 通話降噪，在捷運、公車上也能把噪音壓下來。500 多元就有主動降噪，是很好入手的價位。送學生、上班族或交換禮物，大部分人都用得到。',
+ f:'通勤族、學生、愛追劇的人',s:'ANC 主動降噪｜ENC 通話降噪｜真無線'},
+{k:'6AmrmAaNvd',n:'AirPro2 藍牙耳機',a:'3C',w:['同事交換','男友'],t:'平價主動降噪耳機，蘋果安卓都能用',
+ d:'入耳式真無線藍牙耳機，主打主動降噪和長續航，蘋果、安卓手機都能配對。價格比主流品牌低很多，當交換禮物或備用耳機剛好。',
+ f:'交換禮物、學生、備用耳機',s:'主動降噪｜長續航｜蘋果安卓通用'},
+{k:'2gCzbjJwU9',n:'口袋行動電源 5000mAh',a:'3C',w:['同事交換','男友','女友'],t:'小小一顆直插式，放口袋剛好',
+ d:'直接插在手機上充電的膠囊型行動電源，不用另外帶線。容量 5000mAh，有 3C 認證和 Wh 標示，可以帶上飛機。安卓、蘋果都有版本，買的時候記得選對接頭。',
+ f:'通勤族、常出門的人、交換禮物',s:'5000mAh｜直插式免帶線｜3C 認證可上飛機'},
+{k:'9fMjwbN3pG',n:'Freeman 全固態磁吸行動電源',a:'3C',w:['男友','長輩'],t:'台灣製造、全固態電芯，磁吸好用',
+ d:'台灣製造的全固態行動電源，可磁吸在手機背面充電。商品標示有 3C 認證、Wh 標示和一億全球產險，可以帶上飛機。想送質感好一點的 3C，又擔心安全問題，可以選這款。',
+ f:'男友、常出差的人、注重安全的長輩',s:'全固態電芯｜磁吸｜台灣製造｜可上飛機'},
+{k:'AKcQjpCp6Z',n:'POK DOT Ultra Max 車用磁吸手機架',a:'3C',w:['男友','長輩'],t:'雙桿磁吸、多角度，開車族天天用',
+ d:'雙桿設計的磁吸車用手機架，手機一靠就吸住，可以調整多種角度。每天開車導航都用得到，評分 4.97。送有在開車的男友、爸爸或剛買車的朋友很實用。',
+ f:'開車族、剛買車的朋友',s:'雙桿磁吸盤｜多角度｜車用'},
+{k:'2La9D7LDAB',n:'FanGu DA76 智慧手錶',a:'3C',w:['男友','女友','長輩'],t:'通話、運動、心率、防水，價格親民',
+ d:'可以接聽電話、紀錄運動和心率的智慧手錶，也有防水和音樂控制。價格不到一千，想試試智慧手錶的人很適合入門。送爸媽可以幫他們看看日常運動量。',
+ f:'想入門智慧手錶的人、爸媽、運動族',s:'通話｜運動紀錄｜心率｜防水'},
+{k:'20xIoVMTq5',n:'360° 旋轉磁吸支架手機殼',a:'3C',w:['女友','自己'],t:'防摔殼加旋轉支架，追劇不用另外帶架子',
+ d:'背面有可 360 度旋轉的磁吸支架，橫放追劇、直放視訊都能立起來。適用 iPhone 13 到 18 系列，買的時候選對型號就好。熱銷 10 萬件以上。',
+ f:'iPhone 使用者、愛追劇的人',s:'360° 旋轉支架｜磁吸｜防摔'},
+{k:'2BGj0oLqV6',n:'66W 編織快充線',a:'3C',w:['自己'],t:'安卓、iPhone 18 都適用的湊單小物',
+ d:'編織線材的 PD 快充線，最高 66W，適用安卓和新款 iPhone 的 Type-C 接頭。環保無包裝所以價格低，適合多買幾條放家裡、公司、車上。',
+ f:'自己、湊單',s:'PD 快充 66W｜編織線｜Type-C'},
+
+{k:'9V3JkINhAD',n:'BOACUP 陶瓷內膽保溫杯',a:'居家',w:['同事交換','女友','長輩'],p:1,t:'陶瓷內膽不吃味，珍奶咖啡都能裝',
+ d:'杯子內膽是陶瓷，內圈沒有矽膠，裝咖啡、茶或珍奶比較不容易留味道。磁吸設計，附吸管刷和保護套。500 元內、男女老少都用得到，是交換禮物最安全的選擇之一。',
+ f:'同事交換、咖啡控、手搖飲愛好者',s:'陶瓷內膽｜內圈無矽膠｜附吸管刷保護套'},
+{k:'6fj8N5HuiP',n:'陶瓷內膽保溫杯 500ml',a:'居家',w:['同事交換','自己'],t:'同樣是陶瓷內膽，200 元就買得到',
+ d:'500ml 陶瓷內膽保溫杯，附吸管，可以當咖啡隨行杯。預算只有 200 左右，又想送陶瓷內膽的杯子，可以選這款。熱銷 9 萬件以上。',
+ f:'預算 200 的交換禮物、上班族',s:'陶瓷內膽｜500ml｜附吸管'},
+{k:'6VPiAmIY3K',n:'遙控水氧機 1000ml',a:'居家',w:['同事交換','女友'],p:1,t:'可遙控、有燈光，房間辦公桌都適合',
+ d:'1000ml 大容量水氧機，可以加濕也能擴香，升級款附遙控器，還有燈光可以調。200 元左右就買得到，搭配一瓶精油一起送就很完整。',
+ f:'交換禮物、女友、租屋族',s:'1000ml｜遙控｜加濕＋擴香'},
+{k:'60TRZrKS4D',n:'Aromania 水溶性香氛精油',a:'居家',w:['自己'],t:'44 種香味，搭水氧機一起送',
+ d:'水溶性精油，可以用在水氧機、加濕器或擴香石。有 44 種香型可以選，一瓶不到 30 元。送水氧機時加一瓶，收到就能直接用。',
+ f:'搭配水氧機、自己',s:'水溶性｜44 種香型'},
+{k:'1W12DaFn4i',n:'徐太太 中號浮雕香薰蠟燭',a:'居家',w:['同事交換','女友'],p:1,t:'不點也能當擺飾，低預算也有質感',
+ d:'大豆蠟做的浮雕香薰蠟燭，外型像一個小擺飾，不點火放在桌上也好看。150 元左右，交換禮物預算低時很好用。商家有 4 件 95 折，一次買幾個送同事很方便。',
+ f:'預算 150–300 的交換禮物、女生',s:'大豆蠟｜浮雕造型｜中號'},
+{k:'6q2YZOHHNQ',n:'車載固體香膏',a:'居家',w:['男友','同事交換'],t:'放車上就能用的開車族小禮物',
+ d:'固體香膏，放在車上或室內都能持續散香，不用插電。外型像小罐香氛，價格一百多。送有在開車的男友或同事，比送一般香水安全。',
+ f:'開車族、交換禮物',s:'固體香膏｜車用室內兩用'},
+{k:'5LDkmdVrFV',n:'SUD 可水洗石墨烯獨立筒枕',a:'居家',w:['長輩','自己'],t:'可水洗、一年保固，睡不好的人換一顆',
+ d:'獨立筒枕頭，外層是涼感天絲，整顆可以水洗，商品標示一年保固。熱銷 10 萬件以上。送睡不好的家人，或給自己換一顆新枕頭都可以。',
+ f:'睡眠品質不好的人、長輩',s:'獨立筒｜可水洗｜一年保固'},
+
+{k:'AUvqw8Jt8N',n:'寶拉珍選 雙酸身體乳組',a:'保養',w:['女友'],p:1,t:'送女生的高預算保養，冬天正好用',
+ d:'一組兩瓶：2% 水楊酸身體乳和 10% 果酸身體乳，針對手臂、背部粗糙。寶拉珍選是知名保養品牌，評分 4.98。預算接近兩千，想送女友或姊妹有份量的禮物可以選。',
+ f:'女友、姊妹、在意身體保養的人',s:'2% 水楊酸＋10% 果酸｜兩瓶組'},
+{k:'1Lhc1HP1C1',n:'hetras 韓國香氛護手霜',a:'保養',w:['女友','同事交換'],t:'評分 4.99，冬天手乾的人都用得到',
+ d:'韓國 hetras 香氛護手霜，評分 4.99。冬天手容易乾裂，放在包包或辦公桌隨時擦。200 元以內，送女生同事、閨蜜，或當交換禮物都很合適。',
+ f:'女生同事、閨蜜、交換禮物',s:'韓國品牌｜香氛護手霜'},
+{k:'qlLQMQvCy',n:'CeraVe 長效清爽保濕乳',a:'保養',w:['女友','自己'],t:'法國原裝，臉和身體都能擦',
+ d:'CeraVe 適樂膚的保濕乳，有 236ml 和 473ml 兩種容量，臉部和身體都能用。評分 4.99、賣出 5 萬件以上，是很多人回購的基本款保養。',
+ f:'女友、自己、需要基礎保濕的人',s:'236ml／473ml｜臉身體都能用｜法國原裝'},
+{k:'114lcfQHs3',n:'DHC 純欖護唇膏',a:'保養',w:['女友','同事交換'],t:'日本製橄欖油護唇膏，天冷嘴唇乾裂時用',
+ d:'日本製的 DHC 橄欖油護唇膏，小小一支 1.5g，好攜帶。天冷嘴唇乾裂很常見，這支價格一百多，適合湊單，或當小禮物送同事。',
+ f:'同事、湊單、嘴唇容易乾的人',s:'日本製｜橄欖油｜1.5g'},
+{k:'9zzaLDLn9E',n:'凡士林 經典修護凝膠',a:'保養',w:['自己','長輩'],t:'手腳乾裂救急，蝦皮直營',
+ d:'經典的凡士林修護凝膠，有 50g 和 100g。冬天手肘、腳跟乾裂時擦一點就有感。蝦皮直營出貨，價格便宜，家裡常備一罐很方便。',
+ f:'自己、家人常備',s:'50g／100g｜蝦皮直營'},
+{k:'7fbfYvUft4',n:'KAFEN 卡氛 微膠囊秒順髮膜',a:'保養',w:['自己'],t:'冬天頭髮乾燥時的沖洗型髮膜',
+ d:'300ml 沖洗型髮膜，洗完頭敷一下再沖掉。冬天頭髮容易乾、打結，這罐價格不到 100 元，適合湊單或自用。',
+ f:'自己、湊單',s:'300ml｜沖洗型'},
+
+{k:'3LSgOx8oM1',n:'昔馬 玩美紳士 電動刮鬍刀',a:'送禮',w:['男友'],p:1,t:'送男友的高預算選擇，每天都會用到',
+ d:'SMASMALL 昔馬的電動刮鬍刀，黑夜騎士款外型低調。刮鬍刀是男生每天都會用的東西，送了不會被收在抽屜。預算兩千多，適合聖誕節、生日或紀念日送男友、老公。',
+ f:'男友、老公、爸爸',s:'電動刮鬍刀｜SMASMALL 昔馬'},
+{k:'1Lhc1HGQPh',n:'蛇骨鈦鋼項鍊',a:'送禮',w:['男友','女友'],t:'鈦鋼材質，男女都能戴',
+ d:'鈦鋼材質的蛇骨鍊，款式簡單百搭，男生女生都能戴。價格不到 200，想送飾品又怕太貴、太花俏時，可以從這種基本款開始。',
+ f:'男友、女友、喜歡飾品的人',s:'鈦鋼｜蛇骨鍊'},
+{k:'3B9GCe9Rgw',n:'聖誕樹扭扭棒材料包',a:'送禮',w:['同事交換','自己'],t:'自己做一棵小聖誕樹，手作派對必備',
+ d:'用扭扭棒做小聖誕樹或花環的材料包，材料都附好了，照著做就能完成。適合聖誕手作派對、親子活動，或想親手做小禮物的人。',
+ f:'手作派對、親子、喜歡 DIY 的人',s:'DIY 材料包｜聖誕樹／花環'},
+{k:'70LylhPVrj',n:'橘果設計 聖誕雪花靜電窗貼',a:'送禮',w:['自己'],t:'靜電貼不留膠，佈置辦公室剛好',
+ d:'靜電吸附的聖誕窗貼，撕下來不留膠，可以重複使用。辦公室、店面或家裡窗戶貼一點，聖誕氣氛馬上出來。',
+ f:'佈置辦公室、店面、家裡',s:'靜電貼｜不留膠｜可重複使用'},
+
+{k:'6VPiAmRPsg',n:'歐客佬 精品掛耳咖啡 5 入',a:'零食',w:['同事交換','長輩'],t:'多種口味，送咖啡控很安全',
+ d:'歐客佬的掛耳咖啡，一組 5 包同口味，有美式、拿鐵、藝伎等選擇。送愛喝咖啡的同事或長輩，不太會出錯，也可以搭保溫杯一起送。',
+ f:'咖啡控、同事、長輩',s:'掛耳咖啡｜單口味 5 入'},
+{k:'8AXw9qCCfo',n:'TISCA 烘焙冠軍濾掛咖啡',a:'零食',w:['同事交換','自己'],t:'40 種口味任選，一包十幾塊',
+ d:'單包販售的濾掛咖啡，有 40 種口味可以選，賣出 50 萬件以上。可以自己配一盒不同口味，裝成小禮盒送人，或辦公室分享。',
+ f:'辦公室分享、自己配禮盒',s:'濾掛咖啡｜40 種口味｜單包'},
+{k:'7pv5lEDTLi',n:'北港名產肉鬆蛋捲',a:'零食',w:['長輩','同事交換'],t:'人氣伴手禮，辦公室分享剛好',
+ d:'北港的肉鬆蛋捲，鹹甜口味，長輩和同事都喜歡。單價便宜，可以買一盒放辦公室分享，或過年拜訪親友時帶著。',
+ f:'長輩、辦公室分享、過年伴手禮',s:'肉鬆蛋捲｜北港名產'},
+{k:'7KypAJFNMb',n:'展榮商號 一日堅果隨身包',a:'零食',w:['長輩','自己'],t:'低溫烘焙，一天一包',
+ d:'綜合堅果隨身包，低溫烘焙，一包剛好是一天的份量。放包包或辦公室當點心，比餅乾健康一點。送注重健康的長輩也合適。',
+ f:'長輩、注重健康的人、辦公室點心',s:'綜合堅果｜隨身包｜低溫烘焙'},
+
+{k:'80EVxXCq0n',n:'台灣製高密度貓抓板',a:'寵物',w:['自己'],t:'賣出 40 萬件以上的耐抓款',
+ d:'台灣製的高密度瓦楞紙貓抓板，厚實耐抓，一面抓完可以換面。價格三十幾元，養貓的朋友家裡永遠缺一片，送了不會浪費。',
+ f:'養貓的人',s:'台灣製｜高密度瓦楞紙｜雙面可用'},
+{k:'3LSgOxHP8D',n:'寵星球 寵物法蘭絨毛毯',a:'寵物',w:['自己'],t:'冬天給毛孩鋪一條',
+ d:'法蘭絨寵物毛毯，鋪在窩裡或沙發上，冬天毛孩也需要保暖。有多種顏色和尺寸，2 件 98 折。',
+ f:'養貓狗的人',s:'法蘭絨｜多色多尺寸'},
+
+{k:'8KrMM9BZKt',n:'內附玩具泡澡球',a:'親子',w:['自己'],t:'洗澡時融化會出現小玩具',
+ d:'兒童泡澡球，放進浴缸融化後會出現小玩具，讓小朋友期待洗澡。商家買 10 送 1，適合班上交換禮物或聖誕小禮物。內含小零件，3 歲以下幼兒不適合。',
+ f:'3 歲以上小朋友、班級小禮物',s:'內附玩具｜買 10 送 1｜3 歲以下不適合'},
+{k:'5fqbBFcHwc',n:'變色百變扭扭繩',a:'親子',w:['同事交換','自己'],t:'能折成各種形狀，辦公桌解壓小物',
+ d:'可以扭成各種形狀的解壓玩具，有變色款。放在辦公桌開會時捏一捏，或給小朋友玩都可以。價格十幾元，適合當湊數的小禮物。',
+ f:'辦公室、小朋友、湊數小禮',s:'可變形｜變色款'},
+{k:'60TRZrTJtZ',n:'新生兒純棉保暖配件組',a:'親子',w:['自己'],t:'帽子手套腳套一組，送剛生寶寶的朋友',
+ d:'新生兒用的純棉帽子、手套、腳套套組，可以防抓也保暖。朋友剛生寶寶，送這組實用又不貴，冬天出生的寶寶特別需要。',
+ f:'剛生寶寶的朋友、彌月禮',s:'純棉｜帽子＋手套＋腳套'},
+{"k":"3g5WnZ7Xg7","n":"ONLY 大豆香氛蠟燭","a":"居家","w":["同事交換","女友"],"t":"一顆幾十元，賣出 10 萬件以上","d":"大豆蠟香氛蠟燭，價格只要幾十元，賣出 10 萬件以上。預算很低的交換禮物，或想多買幾顆分送同事時很好用。香味選擇多，可以依對方喜好挑。","f":"低預算交換禮物、分送同事","s":"大豆蠟｜多種香味"},
+{"k":"5AuKaSyCEI","n":"葉子小舖 可愛聖誕襪掛飾","a":"送禮","w":["自己","同事交換"],"t":"掛在門上或聖誕樹，裝小禮物剛好","d":"聖誕老人、雪人、麋鹿造型的聖誕襪掛飾，可以掛在門把、牆上或聖誕樹。裡面塞糖果或小禮物，就是一份聖誕驚喜。","f":"佈置辦公室、裝小禮物","s":"多款造型｜聖誕佈置"},
+{"k":"7KypAJVwYy","n":"日系鈦鋼造型項鍊","a":"送禮","w":["女友","男友"],"t":"鈦鋼防過敏，款式多可以挑","d":"鈦鋼材質的造型項鍊，商品標示防過敏，有長短款和多種吊墜可以選。價格不到 50 元，適合閨蜜互送，或搭配其他禮物一起送。","f":"閨蜜、喜歡飾品的人","s":"鈦鋼｜防過敏｜多款吊墜"},
+{"k":"3Vm6bG8B12","n":"好運風鈴吊飾","a":"送禮","w":["同事交換","自己"],"t":"十元小物，掛包包或手機殼","d":"可以掛在包包、手機殼或鑰匙上的風鈴吊飾，名稱是招財祈福好運風鈴。單價十元左右，適合活動小禮、塞進卡片或湊數的小驚喜。","f":"活動小禮、湊數小物","s":"吊飾｜包包手機殼都能掛"},
+{"k":"BVed8Krma","n":"M.F 台灣製石墨烯發熱背心","a":"保暖","w":["長輩","自己"],"t":"加厚背心款，穿在襯衫裡也不顯厚","d":"台灣製的石墨烯加厚發熱背心，有大 U 領和圓領，男女款都有。背心款穿在襯衫、制服裡面不會卡袖子，上班族冬天很好穿。","f":"上班族、長輩、怕冷的人","s":"台灣製｜石墨烯｜背心款"},
+{"k":"5fqbBFUaZb","n":"刷毛高領發熱衣","a":"保暖","w":["自己","長輩"],"t":"100 元有找的刷毛發熱衣","d":"刷毛內裡的發熱衣，有高領款，冬天當打底穿。價格 100 元左右，一次多買幾件換洗，或幫全家添購都很划算。","f":"自己、家人","s":"刷毛｜高領款｜男女款"},
+{"k":"AAJ0XWDSRU","n":"DIFF 內刷毛素色大學T","a":"保暖","w":["男友","女友","自己"],"t":"男女同款素色刷毛 T，情侶裝也可以","d":"內刷毛的素色大學 T，男女同款，顏色多。可以買一樣的顏色當情侶裝，冬天單穿或外面加外套都可以。","f":"情侶、學生、自己","s":"內刷毛｜男女同款｜多色"},
+{"k":"W8V1kJb6g","n":"日系加厚毛圈膝上襪","a":"保暖","w":["女友","自己"],"t":"穿裙子也不怕冷","d":"加厚毛圈的膝上長襪，冬天穿裙子時保暖又好搭。素色款不挑衣服，價格三十幾元，可以一次挑幾個顏色。","f":"穿裙子的女生、自己","s":"加厚毛圈｜過膝｜素色"},
+{"k":"3Vm6bGGlnE","n":"棉眠 珊瑚絨可愛睡袍","a":"保暖","w":["女友","同事交換"],"t":"比卡皮巴拉款便宜一半的可愛睡袍","d":"珊瑚絨卡通睡袍，冬天在家穿很暖。價格一百多，預算比較低又想送睡袍時可以選這款。","f":"女友、閨蜜、低預算交換禮物","s":"珊瑚絨｜卡通造型"},
+{"k":"60TRZrb1Ga","n":"防寒觸控機車手套","a":"保暖","w":["男友","同事交換"],"t":"戴著也能滑手機的防風手套","d":"可以觸控螢幕的防寒手套，防風、防潑水，騎車或走路通勤都適合。戴著手套也能接電話、看導航，不用一直拔下來。","f":"騎車族、通勤族","s":"觸控｜防風防潑水"},
+{"k":"5qA1NYbebf","n":"MoMo媽咪 珊瑚絨情侶睡衣","a":"保暖","w":["男友","女友"],"t":"男女款都有，可以買一對","d":"珊瑚絨保暖睡衣，有男款、女款和大尺碼，可以買成一對情侶套裝。冬天在家穿很暖，送另一半很有心意。","f":"情侶、大尺碼需求的人","s":"珊瑚絨｜男女款｜大尺碼"},
+{"k":"qlLQMIKQm","n":"發熱鞋墊（兩片裝）","a":"保暖","w":["自己"],"t":"放進鞋子裡，腳底暖一整段路","d":"拋棄式發熱鞋墊，兩片一組，放進鞋子就能用。冬天戶外排隊、看跨年、爬山時很實用，價格十幾元。","f":"戶外活動、怕腳冷的人","s":"兩片裝｜自發熱"},
+{"k":"2VtZPQKZpC","n":"MorTer 八爪減震機車手機架","a":"3C","w":["男友","同事交換"],"t":"騎車導航的必備，附晴雨帽","d":"八爪設計的機車手機架，有減震和防盜，商家加碼送晴雨帽。騎車看導航很方便，熱銷 10 萬件以上，送每天騎車的人很實用。","f":"騎機車的人、外送員","s":"八爪減震｜防盜｜送晴雨帽"},
+{"k":"3g5WnZG8SJ","n":"CW 極上有線耳機","a":"3C","w":["自己"],"t":"不怕沒電的有線耳機，打遊戲沒延遲","d":"有 Type-C 和 3.5mm 兩種接頭的入耳式有線耳機，附麥克風。打遊戲、上線上課不用擔心藍牙延遲或沒電。","f":"打遊戲的人、線上課","s":"Type-C／3.5mm｜附麥克風"},
+{"k":"2qWPo2JJ9A","n":"AIRPR03 藍牙耳機","a":"3C","w":["同事交換","自己"],"t":"200 元內的無線藍牙耳機","d":"藍牙 5.3 無線入耳式耳機，觸控操作，蘋果安卓通用。價格不到 200，預算低的交換禮物也能送耳機。","f":"低預算交換禮物、備用耳機","s":"藍牙 5.3｜觸控｜蘋果安卓通用"},
+{"k":"3B9GCeI2TG","n":"絨毛 3C 收納袋","a":"3C","w":["自己"],"t":"行動電源、耳機一起收","d":"絨毛材質的小收納袋，可以裝行動電源、耳機、充電線。送行動電源或耳機時加一個，禮物看起來更完整。","f":"搭配 3C 禮物、旅行","s":"絨毛材質｜小型收納"},
+{"k":"1W12DaONr2","n":"防水智慧手錶（對錶款）","a":"3C","w":["男友","女友"],"t":"500 元內，可以買一對當情侶錶","d":"防水的藍牙智慧手錶，有運動功能，男生女生都能戴，可以買一對當情侶錶。價格 500 元左右，比上面那款更低。","f":"情侶、想試智慧手錶的人","s":"防水｜藍牙｜運動功能"},
+{"k":"30pq0LIfoF","n":"Q哥 PD 快充線","a":"3C","w":["自己"],"t":"賣出 70 萬件的快充線","d":"安卓 Type-C 用的 PD 快充傳輸線，賣出 70 萬件以上。家裡、公司、車上各放一條很方便，適合湊單。","f":"安卓使用者、湊單","s":"PD 快充｜Type-C"},
+{"k":"5fqbBFLik7","n":"玻尿酸保濕面膜","a":"保養","w":["自己","女友"],"t":"一片十元，冬天保濕囤貨","d":"玻尿酸保濕面膜，單片十元左右，賣出 40 萬件以上。冬天臉容易乾，可以一次囤一盒，或分裝送姊妹。","f":"自己、姊妹","s":"玻尿酸｜保濕｜單片"},
+{"k":"gRvE3RYXx","n":"MEDI-PEEL 美蒂菲面膜","a":"保養","w":["女友","自己"],"t":"韓國品牌，九胜肽、玫瑰、積雪草多款","d":"韓國 MEDI-PEEL 的單片面膜，有九胜肽、玫瑰膠原蛋白、積雪草等款式，賣出 70 萬件以上。可以挑幾款組成小禮包送人。","f":"女友、姊妹","s":"韓國品牌｜多款可選｜單片"},
+{"k":"6AmrmAJojE","n":"innisfree 我的真萃能量面膜","a":"保養","w":["女友","同事交換"],"t":"官方旗艦店出貨","d":"innisfree 官方旗艦店的真萃能量面膜，22ml 單片裝。品牌知名度高，送女生同事或閨蜜不容易出錯。","f":"女生同事、閨蜜","s":"官方旗艦店｜22ml"},
+{"k":"5LDkmdMzQ1","n":"凱夢 水漾香氛護髮膜 500ml","a":"保養","w":["自己","女友"],"t":"500ml 大罐沖洗型髮膜","d":"凱夢 DREAM TREND 的香氛護髮膜，500ml 大容量，沖洗型。冬天頭髮乾燥打結時用，賣出 10 萬件以上。","f":"自己、長髮的人","s":"500ml｜沖洗型｜香氛"},
+{"k":"5VXAywMM52","n":"凡士林 滋潤護唇膏","a":"保養","w":["女友","同事交換"],"t":"玫瑰潤色和經典兩款","d":"凡士林官方直營的護唇膏，有玫瑰潤色和經典滋潤兩款。天冷嘴唇容易乾，放包包隨時擦，價格五十幾元。","f":"女生同事、自己","s":"4.8g｜玫瑰潤色／經典"},
+{"k":"7VIFMcEk1c","n":"亞汀 3M 防水防螨枕頭套","a":"居家","w":["長輩","自己"],"t":"台灣製，防水防螨好清洗","d":"台灣製的 3M 防水防螨枕頭套，有吸濕排汗處理，信封式設計好套好拆。家裡有過敏體質的人可以換這種枕套。","f":"過敏體質、家人","s":"台灣製｜3M 防水防螨｜信封式"},
+{"k":"70LylhGe2V","n":"日本大和防螨抗菌枕芯","a":"居家","w":["長輩","自己"],"t":"百元飯店款枕頭，賣出 40 萬件","d":"防螨抗菌的枕芯，有飯店枕、羽絲絨枕等款式，價格一百多。想幫家裡換一批枕頭時很划算，賣出 40 萬件以上。","f":"換枕頭、租屋族","s":"防螨抗菌｜多種枕型"},
+{"k":"6L6HyTJBOJ","n":"室內固體香膏","a":"居家","w":["同事交換","自己"],"t":"不插電，放房間廁所都可以","d":"固體香膏，不用插電也不用點火，放在房間、廁所或車上就會散香。價格三十幾元，適合湊單或低預算小禮。","f":"低預算小禮、湊單","s":"固體香膏｜免插電"},
+{"k":"9KjtXzGd8P","n":"AROMAFUL 飯店香氣精油 30ml","a":"居家","w":["自己","同事交換"],"t":"五星飯店香氣款，搭水氧機","d":"30ml 大容量水溶性精油，主打五星飯店香氣，可以用在水氧機或加濕器。送水氧機時搭一瓶，收到就能用。","f":"搭配水氧機","s":"30ml｜水溶性"},
+{"k":"9KjtXzOKVA","n":"Owala／Stanley 矽膠杯底套","a":"居家","w":["自己","同事交換"],"t":"保溫杯族的小配件","d":"適用 Owala、Stanley 等保溫杯的矽膠杯底保護套，放桌上比較不會刮傷、也比較不吵。朋友有這類杯子時，送一個很貼心。","f":"有 Owala／Stanley 杯的人","s":"矽膠｜杯底保護"},
+{"k":"7fbfYvE6gh","n":"啡茶時刻 濾掛咖啡","a":"零食","w":["同事交換","自己"],"t":"賣出 200 萬件以上，一包十元","d":"一包十元左右的濾掛咖啡，賣出 200 萬件以上。辦公室分享、配成小禮盒都划算。","f":"辦公室、咖啡控","s":"濾掛｜單包"},
+{"k":"2qWPoB74xs","n":"熊好呷 豬肉條","a":"零食","w":["同事交換","長輩"],"t":"嘴饞零食，50 條送 3","d":"單條包裝的豬肉條，同口味買 50 條送 3。辦公室分享或追劇時吃都適合，也可以當伴手禮。","f":"辦公室分享、追劇","s":"單條包裝｜多口味"},
+{"k":"AKcQjpKWTK","n":"酷窩 台灣製厚磅貓抓板","a":"寵物","w":["自己"],"t":"雙面可抓、不掉屑","d":"工廠直營的台灣製厚磅貓抓板，雙面可抓，商品標示不容易掉屑。價格十幾元，養貓的朋友家裡永遠用得到。","f":"養貓的人","s":"台灣製｜雙面可抓"},
+{"k":"3qOwzsFV7K","n":"寵物法蘭絨小被被","a":"寵物","w":["自己"],"t":"冬天鋪在毛孩的窩裡","d":"法蘭絨寵物睡墊，可以當小被子或鋪在窩裡，貓狗都能用。冬天給毛孩加一層保暖。","f":"養貓狗的人","s":"法蘭絨｜睡墊"},
+{"k":"4fy3zY06FB","n":"微型公仔積木","a":"親子","w":["同事交換","自己"],"t":"十元一盒的小積木，大人小孩都能玩","d":"微型公仔積木，價格十元左右，賣出 40 萬件以上。大人拼來放桌上當擺飾、小朋友當益智玩具都可以。積木很小，3 歲以下不適合。","f":"喜歡拼裝的人、3 歲以上小朋友","s":"微型積木｜3 歲以下不適合"},
+{"k":"7AfOy0OsWk","n":"聖誕造型組裝積木","a":"親子","w":["同事交換","自己"],"t":"聖誕款公仔積木，適合當小禮","d":"可愛公仔造型的組裝積木，有聖誕款可以選。價格十元左右，適合班級交換禮物、聖誕小禮。積木很小，3 歲以下不適合。","f":"班級小禮、聖誕小禮","s":"聖誕款｜微縮積木｜3 歲以下不適合"}
+];
+document.querySelectorAll('.cnt').forEach(e=>e.textContent=ITEMS.length);
+ITEMS.forEach(i=>{const L=LIVE[i.k];i.pr=L[0];i.pmax=L[1];i.sold=L[2];i.r=L[3];});
+const NEW_ITEMS=[{"k":"n66778035","u":"https://shopee.tw/universal-link/product/8776550/66778035?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEdgAAAAyY-wfQGGKlV-vJo1ZBo3KmSyMJ1Xv15xUMqdeRF3L5slTpzC30CLKetnxPqKV6i73JMQS55I9qv9USXUKYybG1wHy8sTqRp-WbGkiq5WPTY6ZJSHeHcTQauwpaJzXJPKg-7E9LRQ4xiuCugQbBxqytt_k&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"磁吸充電 LED 燈管","a":"3C","w":["自己","男友"],"t":"可磁吸、可充電，露營擺攤宿舍都好用","d":"可磁吸、可充電，露營擺攤宿舍都好用。商品頁標示：高亮可磁吸充電LED燈 露營燈 擺攤燈 照明燈 充電燈管 戶外照明燈 工作燈 應急燈 野營燈 夜市燈。評分 4.94，已售 4萬+。","f":"通勤族、學生、上班族","s":"高亮可磁吸充電LED燈｜露營燈｜擺攤燈","pr":225,"pmax":335,"sold":"4萬+","r":4.94},{"k":"n98628832","u":"https://shopee.tw/universal-link/product/4862389/98628832?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEdgAAAAzNijMIejUrjpQyiX35pr69hoR2vGji14nGokQSOXwWF6OEJl5ORpKLbC3S_E_u4kfUbX52pnu_MseSdHBo6HRVlaKLqxCApGGb4vlb2RTEhVxcGeH2LzV2n2myVvOSyI4sxIPEaypdI1LnGGZCpq-gNgI&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"黑設 陶瓷小暖爐 HT-11 PLUS","a":"保暖","w":["自己","長輩"],"t":"露營和居家都能用的小暖爐","d":"露營和居家都能用的小暖爐。商品頁標示：【露營中毒本鋪】 黑設暖爐 陶瓷小暖爐 小暖爐 暖爐 露營 戶外 HT-11 PLUS 低功率電暖器 原廠保固。評分 4.97，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"露營中毒本鋪｜黑設暖爐｜陶瓷小暖爐","pr":1280,"pmax":1280,"sold":"1萬+","r":4.97},{"k":"n135288291","u":"https://shopee.tw/universal-link/product/7059840/135288291?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAzIKAMvhSk2LfApKVSOmB90FjSdfEjPOQE-BD-hCJVfMJYtOwYsn9nvDsaYMiAuvLMIUVI9qdsqiobuN7YrOGdIDIA6ympxnDylbB_ZZfaS-4yfxQYienzN4mYezm92l2A2rYxph6uBGIPH6ZtFqrGQFDz1xA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"雲騰 藍牙自拍腳架 5208","a":"3C","w":["女友","同事交換"],"t":"賣出 10 萬支的自拍腳架","d":"賣出 10 萬支的自拍腳架。商品頁標示：好評熱銷10萬支 雲騰藍牙自拍腳架 全新升級版 5208 手機腳架 相機腳架 直播支架 日落小物。評分 4.98，已售 10萬+。","f":"通勤族、學生、上班族","s":"好評熱銷10萬支｜雲騰藍牙自拍腳架｜全新升級版","pr":499,"pmax":499,"sold":"10萬+","r":4.98},{"k":"n154645040","u":"https://shopee.tw/universal-link/product/3979153/154645040?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAz0UUjYFD8gZgiXRF-zIeZtqetkispjNnRZ-k75ErouXZ_oWGG361mBifLVCNXVCXrXxr3PBZHpia2r-BLmJUYh_2mspioU5prJb6msL12CadIShf3G9RIVwUbI45NXMQ0x135fL05g4MBnE4Gdrax17Vp9Zg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"聆翔 木質藍牙喇叭","a":"3C","w":["同事交換","男友"],"t":"實木外殼，10W 輸出，可插卡","d":"實木外殼，10W 輸出，可插卡。商品頁標示：聆翔木質藍牙喇叭 音質狠好-實木手感 10w猛烈輸出 支持藍牙插卡插線 藍牙喇叭 藍牙音響 原裝正品 聆翔旗艦店。評分 4.93，已售 8萬+。","f":"通勤族、學生、上班族","s":"聆翔木質藍牙喇叭｜音質狠好-實木手感｜10w猛烈輸出","pr":459,"pmax":749,"sold":"8萬+","r":4.93},{"k":"n451210737","u":"https://shopee.tw/universal-link/product/26342991/451210737?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAzDIQbt25rd3_sELbCgvQKQ2_YBgCa1rrTJ5DhPU3dkeHmX_6be1Tozhn6ycm5nLloNmS9KjaknCLqQEMgA50UfLXCe3FioEtIGblu2oFqsRHtv0x0fzHskNiJyEInSgtqXmCF4YOR1cImiASeFC5-LfqJ2n_Ry&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"1000ml 遙控水氧機（定時款）","a":"居家","w":["同事交換","女友"],"t":"可遙控、可定時，缺水自動斷電","d":"可遙控、可定時，缺水自動斷電。商品頁標示：1000ML大容量水氧機 家用110V 負離子香薰機 遙控款 精油擴香機 加濕器 定時靜音 缺水斷電。評分 4.94，已售 4萬+。","f":"租屋族、上班族、想改善生活的人","s":"1000ML大容量水氧機｜家用110V｜負離子香薰機","pr":329,"pmax":399,"sold":"4萬+","r":4.94},{"k":"n633406718","u":"https://shopee.tw/universal-link/product/5561958/633406718?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAzhpJWVRgKW_0T_2dQ3d3Lzs9YP0vJr8DSJ0rN7ue9L8wgahxk3XwVMzMBCIBLugt3HAQb7BM1XM_T32X28ZjUo6ZloZ_ufgwzluY_fvfDdKV1eq4kvgTrJnHw4S6qO1qOAF7c1tyNVJlr_SPH5634Sqyy_rA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"歐萊德 咖啡因洗髮精","a":"保養","w":["自己","男友"],"t":"多種香味，賣出 10 萬件以上","d":"多種香味，賣出 10 萬件以上。商品頁標示：Rough99 Oright 歐萊德｜咖啡因洗髮精 茶花 香檳玫瑰 竹萃 茶樹 枸杞 蒲公英 桃花 洗髮精 曠野玫瑰。評分 4.98，已售 10萬+。","f":"在意保養的人","s":"Rough99｜Oright｜歐萊德","pr":699,"pmax":1399,"sold":"10萬+","r":4.98},{"k":"n666639994","u":"https://shopee.tw/universal-link/product/19066570/666639994?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAwdYayNDGcgpR8lTmgj6s8Nn4oQ_r8Z4xPldTaoh25zXyWuFDFxesi44cVUNmZda5iI8TJp6lRZNuNhZ5qUcvRWQUA1HiQHruf4GWD6vLZilj4iS4gB1lrH0n_BOFocbBF_1N_UkKQUhhey96BbyxYu0265v8NO&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"亞汀 雙層加厚法蘭絨羊羔絨毯","a":"保暖","w":["長輩","自己","同事交換"],"t":"雙層加厚，冬天蓋著看電視剛好","d":"雙層加厚，冬天蓋著看電視剛好。商品頁標示：【亞汀】雙層加厚法蘭絨X羊羔絨毛毯被 毛毯 絨毛被 法蘭絨毯 絨毯 厚毯 毯子 冬季毯 網美毯 羊羔絨 保暖毯 懶人毯。評分 4.95，已售 2萬+。","f":"怕冷的人、冬天送禮","s":"亞汀｜毛毯｜絨毛被","pr":349,"pmax":499,"sold":"2萬+","r":4.95},{"k":"n709636199","u":"https://shopee.tw/universal-link/product/2740671/709636199?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAz0x6oPZMgsJbDYB6-OB37zgHwPwr04Axctdz9cmrlwEPvZxkXzXLe6PiN9AWyK5pHMyUkhcT5hMT7TOHzZ8QsAITrhBaJVRQHoaEr5WtYD6hZ_lS7O8ZDc_Bz5kVAB1UZ-EqQbKiYtOBhqJnVsifxpU8QRzQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"五餅二魚 爆暖刷毛褲","a":"保暖","w":["自己","長輩"],"t":"台灣製的刷毛內搭褲","d":"台灣製的刷毛內搭褲。商品頁標示：5B2F【五餅二魚】 重暖／蓄熱 爆暖刷毛褲 【禦寒首選】 台灣製 內搭褲 保暖褲 爆暖褲 刷毛褲 緊身褲 防寒褲。評分 4.94，已售 1,000+。","f":"怕冷的人、冬天送禮","s":"5B2F｜五餅二魚｜重暖／蓄熱","pr":388,"pmax":468,"sold":"1,000+","r":4.94},{"k":"n739235748","u":"https://shopee.tw/universal-link/product/1312704/739235748?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAxIF3oG8IemOglbENCfGM2rinCWheHNE09bP2WSH5pUV2ANLmJ_XggsWqNNzPqEAWgS1yAJeYSCdZ5hi-jEVlbuZSGdcnIrcDA76NykY6619aW_znH3KaiwhrovspSUX0XypHkYJebdPR-K8EY6AVB5gdJh6w&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"台灣製加厚刷毛男衛生衣褲","a":"保暖","w":["男友","長輩"],"t":"上衣加長褲，冬天在家穿","d":"上衣加長褲，冬天在家穿。商品頁標示：發熱衣熱銷冠軍 台灣製 新一代 加厚刷毛保暖男內衣 居家褲 刷毛褲 保暖褲 衛生衣衛生褲 套裝睡衣。評分 4.92，已售 2萬+。","f":"怕冷的人、冬天送禮","s":"發熱衣熱銷冠軍｜台灣製｜新一代","pr":129,"pmax":129,"sold":"2萬+","r":4.92},{"k":"n799125717","u":"https://shopee.tw/universal-link/product/4804716/799125717?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEeAAAAAwsOnzghz8GEWJET_J1D4DwFBacY3JXrs_4zViGqd6UOGZfswPobLhhXdn1YynWyiZdQBsMpxu9LV7FRGcv5RbegaOxgb4uwv0hYA91SZjIRMtltGimlo4Vd3qY6Zz9mNQ1fYSdXDxuJyoRhCSugUA1LIyvag&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"加絨毛帽＋圍脖兩件組","a":"保暖","w":["同事交換","男友","女友"],"t":"一百多元買到帽子加圍脖","d":"一百多元買到帽子加圍脖。商品頁標示：台灣寄出韓版 加絨加厚毛帽 兩件組 圍脖 男女可戴 針織毛線帽 針織帽 加絨加厚帽子+圍脖兩件組 毛線帽子 保暖帽。評分 4.92，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"台灣寄出韓版｜加絨加厚毛帽｜兩件組","pr":139,"pmax":159,"sold":"1萬+","r":4.92},{"k":"n1369136090","u":"https://shopee.tw/universal-link/product/48252226/1369136090?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyGUTZ3gWfegAnCAKgSz9LqvUZwC7aYTO09qokwIXI-58p35KWsv2LdWFrQhSVoxyb2OpIDQGMeNf_vLhPfK_Ld6NWeX9hrRvNEo-xv5PyRhZ8ahMqmuk5G-RXv5soacC1izRL_iOLFk7gV5qOy1EOVy8hZ6gwscuU&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"羅技 G304 無線電競滑鼠","a":"3C","w":["男友"],"t":"無線、輕巧，打遊戲的人很常用","d":"無線、輕巧，打遊戲的人很常用。商品頁標示：Logitech G 羅技 G304 LIGHTSPEED無線遊戲滑鼠【電競館】。評分 4.97，已售 2萬+。","f":"通勤族、學生、上班族","s":"Logitech｜羅技｜G304","pr":990,"pmax":1389,"sold":"2萬+","r":4.97},{"k":"n1600737374","u":"https://shopee.tw/universal-link/product/98103740/1600737374?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAxkxtNJtRXWKQAIXpARYL9Vzh-ibWZ0rHeGyZRp82vKiGwpP9lh4lr-U5Zp2ISeeJxeFgc07P2fNxuBWzVw8nVz-UaVUAagzKR955VPs05pSTBF8hUhg_jX4_c0DOJ1J9Xq-HJ9DvqY0wL-58_ln1oIJROEKv106lU&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"雷蛇 煉獄奎蛇 標準版電競滑鼠","a":"3C","w":["男友"],"t":"雷蛇入門款電競滑鼠","d":"雷蛇入門款電競滑鼠。商品頁標示：Razer 雷蛇 DeathAdder Essential 煉獄奎蛇 標準版 電競滑鼠 雷蛇滑鼠 電腦滑鼠 遊戲滑鼠。評分 4.97，已售 2萬+。","f":"通勤族、學生、上班族","s":"Razer｜雷蛇｜DeathAdder","pr":518,"pmax":618,"sold":"2萬+","r":4.97},{"k":"n1632680821","u":"https://shopee.tw/universal-link/product/32587376/1632680821?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyYRGOpwJd9S4-2BbWb1lIJ6vQCvH8UJ3vxr2r8-M_MUuCB-3RIy3rgjrQSi-ckWhOpOKhGEL8njRt7Jj3j2Yvc4pBdYyDT1FUx2CYiQfQhoqcmVSGttMArwP-nEv4WExyFgbiVG-nesk4ApzU9E_MGa4xN1DqE4VA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"法蘭絨小毯子","a":"保暖","w":["同事交換","自己"],"t":"午睡、冷氣房、沙發都能蓋","d":"午睡、冷氣房、沙發都能蓋。商品頁標示：法蘭絨 小毯子 沙發毛毯 午睡毯 空調毯 薄毯 被子 空調毯 毯子 毛毯 法蘭絨毯 法蘭絨被。評分 4.93，已售 7,000+。","f":"怕冷的人、冬天送禮","s":"法蘭絨｜小毯子｜沙發毛毯","pr":199,"pmax":350,"sold":"7,000+","r":4.93},{"k":"n1636290754","u":"https://shopee.tw/universal-link/product/21757442/1636290754?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAxnzIekpClWNgZsvMxGefq_SWwoAuSDTBERbSNNKajWV9aIjc4XDcPVIzeYzMVJ9S4x7z-obyPO01M2SMfYnRczEFr7Md9xDSgrLAhKTScgexXqNjrpzmRvZaRgDR3oU5LKa3LQhejLMhR9H8xQWtFNsa1kK9YpiRc&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"BIODERMA 舒益修護系列","a":"保養","w":["女友"],"t":"乾燥敏感肌常見的修護保養","d":"乾燥敏感肌常見的修護保養。商品頁標示：BIODERMA 舒益修護精華乳 舒益PP修護滋養乳 舒益B3彈潤修護輕乳霜 舒益修護精華水凝凍 500ml【巴黎丁】。評分 4.98，已售 2萬+。","f":"在意保養的人","s":"BIODERMA｜舒益修護精華乳｜舒益PP修護滋養乳","pr":499,"pmax":759,"sold":"2萬+","r":4.98},{"k":"n1717403716","u":"https://shopee.tw/universal-link/product/13025077/1717403716?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyV05yxkRkMkgeSbkLpzijsDDURh4m1jSlHvbW2W7HXVg3QH9JmgmwqZD4o55YXf4SUBRBPFjokUskig-gBDX-s3UPtKK2OBT5DwIUne9-qosHfHuAFDuPENOjrWim_RMghA2dFA1Jikunqjpc8Zm0yyVPA-SVQAQM&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"梨卡 仿羽絨短版連帽外套","a":"保暖","w":["女友"],"t":"防風鋪棉，冬天外出穿","d":"防風鋪棉，冬天外出穿。商品頁標示：【梨卡】女裝 大衣【羽絨棉 仿羽絨】短版外套 鋪棉外套 防風外套 連帽外套 保暖外套 冬天外套 AR079。評分 4.9，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"梨卡｜女裝｜大衣","pr":386,"pmax":386,"sold":"1萬+","r":4.9},{"k":"n3454820484","u":"https://shopee.tw/universal-link/product/75521922/3454820484?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyFHvBF4agf6N9ZCGYsSLnxQZh3lATSDwEycb7drsSFQdMheJYlweBCmRs7hR3_AFn2iCjQtzVkwZnmd0qh0Z74DX6mHm2i7W9rUqEZWsTc4N4hQmmD6xU81ezfbiO82G4zKLnlzyjHqeEfoabLyAvl0i3TQeoHI9I&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"吸貓室 格紋懶人毯","a":"居家","w":["同事交換","女友"],"t":"可當披肩的毛毯，交換禮物很常見","d":"可當披肩的毛毯，交換禮物很常見。商品頁標示：【吸貓室交換禮物】懶人毯 毛毯 披肩毯 灰白格子 沙發毯 小毛毯 保暖毯 午睡毯 毯子 法蘭絨毯 發熱毯 交換禮物。評分 4.98，已售 5,000+。","f":"租屋族、上班族、想改善生活的人","s":"吸貓室交換禮物｜懶人毯｜毛毯","pr":229,"pmax":279,"sold":"5,000+","r":4.98},{"k":"n25359979672","u":"https://shopee.tw/universal-link/product/52245121/25359979672?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAzvjJHrW2taXatPbedM2uA-YAI_bbBte75Zb_d6heSikrP9vsScvzNmwbjt2dhfJhktLiHTWoBetw4AQJemxD_q9dVuzeSGD1p1R6Ir4r2uWSYxm7rgiw4PGHQvdBWuP7xmecpePV6U1AMQcbcKLKFe_UcKpV-QlgW-CA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ZOII 巴拉克拉法護耳毛帽","a":"保暖","w":["女友","同事交換"],"t":"綁帶護耳款，賞雪也能戴","d":"綁帶護耳款，賞雪也能戴。商品頁標示：ZOII佐壹｜巴拉克拉法帽 綁帶護耳冷帽 帽子 毛帽 小紅帽 冷帽 賞雪帽 毛線帽 針織帽 秋冬毛帽 帽#103059。評分 4.97，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"ZOII佐壹｜巴拉克拉法帽｜綁帶護耳冷帽","pr":299,"pmax":390,"sold":"1萬+","r":4.97},{"k":"n12896719430","u":"https://shopee.tw/universal-link/product/52245121/12896719430?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAz1Zm-HmI7ZhrZ_nu22ab8ZoTYvR5xSMHs-NZ8tHbLEpdNgbcVsFWONIXrMhz0s2zloMXQj9gteIMnW02OsVFLNaKNz2qStbxwYCysn5rPAT6Pw9bScPYzYcHpph-OUGwiF6otKHsSylSgc8_ZIH9WsyhjeO32EzlabVw&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ZOII 針織堆堆毛帽","a":"保暖","w":["女友","男友","同事交換"],"t":"基本款針織毛帽，男女都能戴","d":"基本款針織毛帽，男女都能戴。商品頁標示：ZOII 佐壹｜小保暖針織毛帽 堆堆帽 毛帽 毛線帽 冷帽 針織帽 保暖帽 秋冬帽 賞雪帽 禦寒#103036。評分 4.96，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"ZOII｜佐壹｜小保暖針織毛帽","pr":168,"pmax":279,"sold":"1萬+","r":4.96},{"k":"n25950453691","u":"https://shopee.tw/universal-link/product/52245121/25950453691?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAzbND8N3aRm5EG7vQEveKaNL7iwpOHeAtdDaVw8_A494svrgefTGLrVACQ1hJv6Vpl_k18KUct6lUhrvl6R37OkLLHCp0TlDSg8wH31utHoKTObhMVBHglU7ZtcOUnv0KKzQCyKyUVtjvCvtImL_1ND85mSFra27A_pzQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ZOII 絨毛貓耳毛帽","a":"保暖","w":["女友"],"t":"可愛的貓耳造型，有護耳","d":"可愛的貓耳造型，有護耳。商品頁標示：ZOII 佐壹｜小編自留款韓版ＱＱ絨毛貓耳毛帽 超舒服 毛帽 針織毛帽 秋冬帽 美拉德 護耳帽 冷帽#103057。評分 4.96，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"ZOII｜佐壹｜超舒服","pr":250,"pmax":250,"sold":"1萬+","r":4.96},{"k":"n23611198946","u":"https://shopee.tw/universal-link/product/193200439/23611198946?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAxdi6MxlgQVL9rC2SQfTQXwaFNQAxpadB63hIKvC0XUDhYLuAJaNlLzRgeOjaVd6vEt_dW5IfW8RDZv1PCBFWXiVCZxPN8NKAKBN13a7GdZhjLFE6p3OvVHYg5rzEx6AnoeVwYekXA4oa3Rf04GQSxpni2EsIJkrNlehVR8&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"加大仿羊絨針織圍巾","a":"保暖","w":["同事交換","長輩"],"t":"一百元內的保暖圍巾","d":"一百元內的保暖圍巾。商品頁標示：新款加大保暖圍巾 圍巾 圍巾男 圍巾女 男生圍巾 韓國 脖圍 圍脖 圍巾披肩 仿羊絨針織圍巾。評分 4.91，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"新款加大保暖圍巾｜圍巾｜圍巾男","pr":89,"pmax":139,"sold":"1萬+","r":4.91},{"k":"n27167691966","u":"https://shopee.tw/universal-link/product/1007278308/27167691966?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEggAAAAxkdwtPFHyQDbD7aZy-Kd2k4okEzdzSspgjYb-xsgyTSjSyTbmGpSd_4lqM1KgJxyaa6Frpc4QdjDDDwyJaiLn-SLnuE0OTP8geZGOwe5emP4JUOTdLJPu_WteNzWj49gLrXnAhk0eHQyWkbZNb3Vbp21QG0_iktA7q7FarWpg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"Fleece 連帽圍巾帽","a":"保暖","w":["自己","同事交換"],"t":"帽子和圍巾一體，騎車也好戴","d":"帽子和圍巾一體，騎車也好戴。商品頁標示：【最新Fleece保暖材質】圍巾帽 帽子圍巾 連帽圍巾 圍脖帽子 圍巾 圍脖 脖圍 冬天 韓國 男 女 保暖。評分 4.91，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"最新Fleece保暖材質｜圍巾帽｜帽子圍巾","pr":95,"pmax":95,"sold":"1萬+","r":4.91},{"k":"n25537728612","u":"https://shopee.tw/universal-link/product/52245121/25537728612?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAzp4V7O2rnS7-5BK7Cwv1RQdXVcu1c97mgpuJM6f6w1p3pRdHsoF_bUcFmQPRNU3jOQUY776ShOYmgOZ9xCuYRYM0ZwpAJUl226xXuR6JYPE08ni1Cun7NQBZ6Do9SaR1KApS9bbkew5ILUk5rUDuLbYw7au_yE3pxLhA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ZOII 雙層加絨脖圍套","a":"保暖","w":["自己","女友"],"t":"搖粒絨脖圍，評分 4.98","d":"搖粒絨脖圍，評分 4.98。商品頁標示：ZOII佐壹｜雙層加絨脖圍套 圍巾 脖圍 圍脖 搖粒絨 帽 頭套 保暖 禦寒 賞雪必備 保暖小物 #322031。評分 4.98，已售 4,000+。","f":"怕冷的人、冬天送禮","s":"ZOII佐壹｜雙層加絨脖圍套｜圍巾","pr":109,"pmax":109,"sold":"4,000+","r":4.98},{"k":"n18569972722","u":"https://shopee.tw/universal-link/product/9361849/18569972722?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAxrbaE-ChpreP_wUEr5AJLWrGS93GpkLxHioQQ3kQsuTYlSRpXD77cZRKnlDhDj38SkqIBYeoEW04Yldutl86fzChyAhGdr-at14-JNyDxNkDu0FtsAkuzjEgWd47AfiQufhkXaqFkDXs8thmG7jsZX0LMpOLWo3GQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"厚底雙帶毛毛拖鞋","a":"保暖","w":["女友","自己"],"t":"女生居家保暖拖鞋，有大尺碼","d":"女生居家保暖拖鞋，有大尺碼。商品頁標示：厚底雙帶毛毛拖鞋 女 絨毛一字拖鞋 防滑保暖居家拖鞋 大尺碼棉拖鞋。評分 4.9，已售 3,000+。","f":"怕冷的人、冬天送禮","s":"厚底雙帶毛毛拖鞋｜絨毛一字拖鞋｜防滑保暖居家拖鞋","pr":188,"pmax":188,"sold":"3,000+","r":4.9},{"k":"n14419388216","u":"https://shopee.tw/universal-link/product/3701552/14419388216?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzBnN6cItoRVcmQjI8UwuBKUBT6A7zwSjzeYzK0_3LTYqavKbe8qHpmLMAa3-N2zkbjAZXSj22cch9E4Th-cWJ789ZaYDKayf8deDtcLh0WjYn9645Avv6ah73AW567Bpm0Tl8rR66ywi99Kq2bcsZ_b9CV15j3Q4U&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"情侶小熊棉拖鞋","a":"保暖","w":["女友","男友","同事交換"],"t":"可愛卡通款，男女都有","d":"可愛卡通款，男女都有。商品頁標示：賣家下殺情侶可愛卡通室內居家 交換禮物 棉拖鞋男女女韓國新款預購小熊保暖防滑毛絨拖鞋。評分 4.96，已售 3,000+。","f":"怕冷的人、冬天送禮","s":"交換禮物","pr":175,"pmax":175,"sold":"3,000+","r":4.96},{"k":"n27267685010","u":"https://shopee.tw/universal-link/product/2443283/27267685010?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAxKpWnjcqCHz6IrZw3g6Nvm73BrWbPeTrcVtnAgyzaFbRXHEkcBxFIFla8eIiIxuAmGxdy7S_jHmGnCj2gReq4xqUi5JUd28fW9gv4s0NqVeXu8mGQWFCWMRpUjOuj0C6ol2qh4OxYnJ3uZjnn5ep8rjTfxHp6IJXs&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"加絨防水半包拖鞋","a":"保暖","w":["自己","長輩"],"t":"前包後空，室內外都能穿","d":"前包後空，室內外都能穿。商品頁標示：A++保暖皮材EVA半拖鞋 加絨防水室內毛毛拖鞋 前包後空雪地靴 ~ 偏小。評分 4.93，已售 2,000+。","f":"怕冷的人、冬天送禮","s":"加絨防水室內毛毛拖鞋｜前包後空雪地靴｜偏小","pr":228,"pmax":228,"sold":"2,000+","r":4.93},{"k":"n14811942816","u":"https://shopee.tw/universal-link/product/162801760/14811942816?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAzkEKbokhCDibgItQsLE2A-o33OBL4fxz3yDaU4Z8VT6IACa-SArumIeGtCD62j7gvEIHzs_NwWLK83MB2CTwfihx1bVgFXvtgWGPMXBy4aUDTWTqEu0m1_Ve7FzmlnBJTFBR737SEcwa_OMS0--QA2l1DG0dlV8spU_lcI&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"法蘭絨毯 空調毯","a":"保暖","w":["同事交換","自己"],"t":"多花色可選的法蘭絨毯","d":"多花色可選的法蘭絨毯。商品頁標示：【法蘭絨毯】空調毯 冷氣被 毛毯 懶人毯 沙發毯 蓋毯 毯子 被子 保暖 禮物 交換禮物 023。評分 4.95，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"法蘭絨毯｜空調毯｜冷氣被","pr":349,"pmax":459,"sold":"1萬+","r":4.95},{"k":"n23537835303","u":"https://shopee.tw/universal-link/product/39184759/23537835303?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAzL2sapUGfmoNJBlgvhWJO1ERyuwbFIKN8MQsi6ThS7JdApQ278gH8NG25_tKpbH1EsRKpy_cWF3kNYF_3WIwzARPaxF8cAY4BmJTiwL9a_iuT0UFkoojmhbYZS-bwOh_Og_-4FnbQHmeoJCTLOUqmMaSdvhyvUY2Oz8A&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"蓄熱羊羔絨法蘭絨毯","a":"保暖","w":["長輩","自己"],"t":"羊羔絨＋法蘭絨，親膚保暖","d":"羊羔絨＋法蘭絨，親膚保暖。商品頁標示：法蘭絨毯【蓄熱保暖×柔暖親膚】毛毯 法蘭絨毛毯 保暖毯 寶寶毯 羊羔絨 冷氣毯 親膚毯 毯子 被毯 珊瑚絨毯 懶人毯。評分 4.85，已售 4,000+。","f":"怕冷的人、冬天送禮","s":"法蘭絨毯｜蓄熱保暖×柔暖親膚｜毛毯","pr":199,"pmax":199,"sold":"4,000+","r":4.85},{"k":"n25200685931","u":"https://shopee.tw/universal-link/product/2439823/25200685931?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwppvzJnFmKOF7-QLzkYbQkKDlFP0owXjs5Tm8NaBlFfp3GCeAjATR4VXH4QP-1nJSYJt0FmMRBRSsNC7LM8cEQxDQTnSc8SkFjZecFr1T6rbyAc6G56RstMziuOg5L6QSKdXhqzZ-ukQlQmd8a8OMsUi1VQ6G5tZ4&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"DIFF 高腰內刷毛寬褲","a":"保暖","w":["女友","自己"],"t":"奶油色系的刷毛寬褲","d":"奶油色系的刷毛寬褲。商品頁標示：【DIFF】韓版高腰內刷毛奶油色系寬褲 褲子 長褲 女裝 高腰褲 直筒褲 黑褲 發熱褲 保暖褲 刷毛褲【P302】。評分 4.85，已售 2萬+。","f":"怕冷的人、冬天送禮","s":"DIFF｜褲子｜長褲","pr":199,"pmax":199,"sold":"2萬+","r":4.85},{"k":"n25101051303","u":"https://shopee.tw/universal-link/product/887360341/25101051303?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAz_iIT_SR6Mp_mOPV-OJUMoxiEHSCxv7ZNWrefvLQ5Et_xuVJVMoMgIrWqgRzSP6pLzHzR0Gh8iQfuVizJiLDRCfimm66TfGnMqZpcnFL4V4tN0nB17OBNIzkmK-_jIGcMEMDgBNlBpCQTK1KVQOWOs3BczAWY0yQ-PkmIJ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"秋冬透膚保暖褲襪","a":"保暖","w":["女友","自己"],"t":"看起來像絲襪的保暖褲","d":"看起來像絲襪的保暖褲。商品頁標示：〖〗熱款 超自然光腿神器 絲襪 秋冬保暖褲 保暖褲 透膚褲襪 冬天絲襪 冬天褲襪 裸感打底褲 防勾絲内搭褲。評分 4.85，已售 10萬+。","f":"怕冷的人、冬天送禮","s":"〖〗熱款｜超自然光腿神器｜絲襪","pr":155,"pmax":235,"sold":"10萬+","r":4.85},{"k":"n11059801419","u":"https://shopee.tw/universal-link/product/383042354/11059801419?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAz7i1YBjo5B-X-hTIqwqZ0p-EGF4sxDBWcAjZHn1Kk-Asaq2BCYeHm__3u2B8FZWpKBpuMlXhf0dDXL9L06odRmCpKkKxD-Tll6I5wI6FNRe092SSte4qyKrLZNtyJaRqHOX7LrWWnaXsR8l1vO5JREiW5UfNFZGll1-sK8&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"加厚衝鋒保暖褲","a":"保暖","w":["男友","自己"],"t":"防風防潑水，騎車戶外都適合","d":"防風防潑水，騎車戶外都適合。商品頁標示：台灣2H加厚衝鋒褲 加絨保暖褲 戶外機能褲 男女 工作褲 防風 防寒 防潑水 抗撕裂 耐磨 男生女生長褲。評分 4.84，已售 4萬+。","f":"怕冷的人、冬天送禮","s":"台灣2H加厚衝鋒褲｜加絨保暖褲｜戶外機能褲","pr":339,"pmax":339,"sold":"4萬+","r":4.84},{"k":"n19994603474","u":"https://shopee.tw/universal-link/product/3458920/19994603474?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAx-8-qo0WMKDB3fPWDZRQgSfDoydq9o8OKdzfHJaMNCY-1E3vKQINHa3VjFApIQd1O3qXrA30SgxCFtTJIHie_ZBIRIh23vIRR9qSB7BQ56bosXs88g7SrjtGdkDe1g0Ao6qOFH5nF5_T6WtFLZGweDoDLQxYkqE4A&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"前開檔發熱褲","a":"保暖","w":["男友","長輩"],"t":"台灣公司貨的發熱打底褲","d":"台灣公司貨的發熱打底褲。商品頁標示：前開檔發熱褲 台灣公司貨 男生 女生 發熱褲 打底褲 發熱衣 發熱褲女 男保暖褲 兒童 8073。評分 4.92，已售 3萬+。","f":"怕冷的人、冬天送禮","s":"前開檔發熱褲｜台灣公司貨｜男生","pr":145,"pmax":299,"sold":"3萬+","r":4.92},{"k":"n22183284476","u":"https://shopee.tw/universal-link/product/163826/22183284476?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAxO7qh17L32U7tFCWu9WwcAAhZC3zZh521CjfiW9GpJAurnu5gqNE-i_ystJwXdl951_yDIQ79_xF3g5YfJsKiYp9A7VH5DkL3UPYW_bLb2qeP9xV0c2_sifxImml9u7ppfauHk8XdCxMvIVeO2K143FM6iWu1E&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"K-2 素面羽絨外套","a":"保暖","w":["男友","女友"],"t":"情侶都能穿的素面羽絨外套","d":"情侶都能穿的素面羽絨外套。商品頁標示：【K-2】秋冬必備 羽絨外套 厚外套 保暖外套 素面外套 素色外套 風衣外套 情侶 外套 羽絨 長袖 上衣【W8802】。評分 4.91，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"K-2｜秋冬必備｜羽絨外套","pr":580,"pmax":580,"sold":"1萬+","r":4.91},{"k":"n13814326170","u":"https://shopee.tw/universal-link/product/5050865/13814326170?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAxm_06cxdouAvvtaVNUIcb-f5NWhcbw3Oblv9kKTnI5u1_N6QBUv2kcFn606PsqmrUFOzQNMsIBSRmUHqGigyk6wpq4B946sYoR_x8ZCmVJLYRvKw_BlBF0l4ZqUL2JzLS9hmehLVtJjSd2uYw4v0Fux8aIU-AqsUs&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"大尺碼厚鋪棉連帽背心","a":"保暖","w":["男友","長輩"],"t":"L 到 8XL，大尺碼也穿得下","d":"L 到 8XL，大尺碼也穿得下。商品頁標示：【阿堯的店】獨家L-8XL 厚鋪棉連帽防風背心 羽絨背心 連帽馬甲 連帽背心 大尺碼 加厚背心 【2980】。評分 4.96，已售 8,000+。","f":"怕冷的人、冬天送禮","s":"阿堯的店｜獨家L-8XL｜厚鋪棉連帽防風背心","pr":427,"pmax":525,"sold":"8,000+","r":4.96},{"k":"n18885357334","u":"https://shopee.tw/universal-link/product/52245121/18885357334?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAyBjYZMtw4AWFbiEnGNKJ25upCi_F-2dlkhR_-2qz8qXArAkg9QqBpCyxw5EFJz23AlEpOi152EsccJ5FtjHDRSD3QeIPSHmOjYRj7QHvLZDYuyoi74Bo0sA0g6-un0zN2ZdnY4Vy2qlutvbS4zsnZZsosGaKChB606Bw&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ZOII 情侶羊毛觸控手套","a":"保暖","w":["男友","女友"],"t":"羊毛針織，可以滑手機","d":"羊毛針織，可以滑手機。商品頁標示：ZOII 佐壹｜情侶款｜羊毛素面針織手套 可觸控手套 秋冬保暖單品 手套 針織手套 保暖手套 觸控手套#801013。評分 4.97，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"ZOII｜佐壹｜情侶款","pr":320,"pmax":340,"sold":"1萬+","r":4.97},{"k":"n9704386290","u":"https://shopee.tw/universal-link/product/2864602/9704386290?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAz0hXxWlxbKTHtUyUBQYCegzS90tWHdENzbWP-9cWlxvvdBOJ5Nh5GvPczwIMml2SvmVnhfwd9_nRXY_2K7-Ma0zU7yDZpJENx-rXmJZpNDYNGpe-fex--gEFmc7oHTeVc9kPBlfNFEkiSrEjyMNrfzuZSA3xAa&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"外送員露指保暖手套","a":"保暖","w":["男友","自己"],"t":"露兩指，騎車外送滑手機方便","d":"露兩指，騎車外送滑手機方便。商品頁標示：適用於ubereats外送員和foodpanda外送員的必備秋冬手套 冬季保暖抗寒 露兩指手套 防寒觸控手套。評分 4.93，已售 1萬+。","f":"怕冷的人、冬天送禮","s":"冬季保暖抗寒｜露兩指手套｜防寒觸控手套","pr":119,"pmax":119,"sold":"1萬+","r":4.93},{"k":"n8356055422","u":"https://shopee.tw/universal-link/product/40172272/8356055422?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwfHXurH_uGVlRaHNXl_cOWONsgz1pBFUirR3cQASJr438dh8ngpCCJCKW6oK64DbG27Z_ouTm9ax9P642390hVGNLBft243jYh_k0Y0Lr1MtZT8huq9gb7_NrTy8anBSoRtKOhJJlzTZSvAB0k-W2geat2SpVI4Ys&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"重低音藍牙喇叭（贈音線）","a":"3C","w":["同事交換","男友"],"t":"可接電腦也能藍牙，送音源線","d":"可接電腦也能藍牙，送音源線。商品頁標示：重低音藍芽喇叭 藍芽喇叭 電腦喇叭 四核喇叭 藍牙喇叭 電腦音響 藍牙音響 電腦音響 喇叭。評分 4.85，已售 3萬+。","f":"通勤族、學生、上班族","s":"重低音藍芽喇叭｜藍芽喇叭｜電腦喇叭","pr":289,"pmax":289,"sold":"3萬+","r":4.85},{"k":"n21720610793","u":"https://shopee.tw/universal-link/product/8908342/21720610793?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzfQMlEfYDwCDacVxsaN41OXGbN-vKidxqT7rezxhxUTbzcaqo6FyKuCqhatO85B_djnJ2XDaBZ3NnQ2B4V4pbAw5ElIroqFNzA2udA8jrBdD6qKurYj555t31BOOLkgkc-gYKA72VUjfbsbo8pirPPXFUHCxkXw8k&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"復古迷你藍牙音箱","a":"3C","w":["同事交換","女友"],"t":"復古造型，放桌上像擺飾","d":"復古造型，放桌上像擺飾。商品頁標示：復古藍牙音箱 復古藍牙喇叭 無線藍牙音響 迷你 便攜 藍芽 小音響 迷你藍牙音響。評分 4.94，已售 2萬+。","f":"通勤族、學生、上班族","s":"復古藍牙音箱｜復古藍牙喇叭｜無線藍牙音響","pr":249,"pmax":399,"sold":"2萬+","r":4.94},{"k":"n41463777619","u":"https://shopee.tw/universal-link/product/975917484/41463777619?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAyeQ8YzrxSyeHLxccOQGuRF7a_U_Plmha4tu1b0BfQi6UotpV51F3hwrWnQnCKVyxA9XkjwshEJ54OJPCZeuZsl7OSJnEH8RZareWNOUg2Sl8MOUwawFtVf9v6-rtwr10ZhuCOipBe3zE9-8HpTv5_tX1Wqcn4RuTHdMK8e&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"柏林之聲 便攜藍牙喇叭","a":"3C","w":["男友","同事交換"],"t":"便攜款藍牙喇叭","d":"便攜款藍牙喇叭。商品頁標示：限量特價德國柏林之聲 藍芽喇叭 喇叭音響 藍牙喇叭 藍芽音響 藍芽音箱 藍牙音箱 便攜運動戶外喇叭防水。評分 4.93，已售 1萬+。","f":"通勤族、學生、上班族","s":"限量特價德國柏林之聲｜藍芽喇叭｜喇叭音響","pr":719,"pmax":719,"sold":"1萬+","r":4.93},{"k":"n23326215796","u":"https://shopee.tw/universal-link/product/223250830/23326215796?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAxEd9aAwsfwNTpeJHHzcxRUUeO-N21bDIVgJJV2nnR8axj8gtRIXhgk2zwUquYbzS56kZ7wan7X6KLI9bvLtZ3UH1OJk9FmZlWFEmL9r2dpBwzNLwb4cgeyeqpqiujeOGdlUHsdKkGooJ2gyTwmFVB-kYIpsYI3kucS9EQK&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"15000mAh 自帶線行動電源","a":"3C","w":["同事交換","男友","長輩"],"t":"自帶線，不用另外帶充電線","d":"自帶線，不用另外帶充電線。商品頁標示：Ｗｈ+3CCC 行動電源 15000 自帶線 充電寶 100-240V全球電壓 蘋果 磁吸行動電源。評分 4.91，已售 10萬+。","f":"通勤族、學生、上班族","s":"Ｗｈ+3CCC｜行動電源｜15000","pr":999,"pmax":1099,"sold":"10萬+","r":4.91},{"k":"n27067155595","u":"https://shopee.tw/universal-link/product/1005184455/27067155595?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEggAAAAx6dD_fw2EI1DEtU5qYDP-MAMxW72LI0-uIgFISsoMFeHMDfJc98g9Ugf4M41LrUx3usJ9hwBogNkgaPFDXNP8bDwQQr8e8kgdUq6MiWGrvCUJjQUlVR3tVBxE20NE4ZG20Qon9lpVxS8Gr6NTlaRl6cVu3gIqn7NLTOu38iKs&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"15000mAh 磁吸自帶線行動電源","a":"3C","w":["男友","女友"],"t":"磁吸加自帶線，多功能","d":"磁吸加自帶線，多功能。商品頁標示：行充15000mah 磁吸行動電源 快充行充 自帶線行動電源 多功能行動電源 行充。評分 4.93，已售 2萬+。","f":"通勤族、學生、上班族","s":"行充15000mah｜磁吸行動電源｜快充行充","pr":749,"pmax":849,"sold":"2萬+","r":4.93},{"k":"n29313590229","u":"https://shopee.tw/universal-link/product/8908342/29313590229?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzyRa35oEBtUn-wvhAkB5pF_p3c638oDEnmaWGfbAoegCYYKznsj-oZnuxTuz10HTHJfgS18az-vtCaQVBnX-B_ntOUyXX5ab6pizZFbIGGZe35M0JwMrpwS0teTtQGiqG5gJ0U19ya7I7_YmtOIKqzwQpsvtY-Ivw&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"宏晉 V2 Pro 半固態旅充行動電源","a":"3C","w":["男友","長輩"],"t":"半固態電芯，可當旅充","d":"半固態電芯，可當旅充。商品頁標示：宏晉 全能旅充行動電源 V2 Pro 15000mAh 半固態電芯 磁吸自帶線快充行動電源 台灣公司貨 一年保固。評分 4.95，已售 2萬+。","f":"通勤族、學生、上班族","s":"宏晉｜全能旅充行動電源｜V2","pr":1190,"pmax":1190,"sold":"2萬+","r":4.95},{"k":"n44112430976","u":"https://shopee.tw/universal-link/product/16740752/44112430976?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAzfpyL55JEFFTGPhXYt7bqN5Y91Hs5KaNKovIAJperYlqsZ-qjU0S0qlIQ9dUU-0moBr0hA8PKLvXmGjez-quWXVB6ohD10ot-3kTgSWhXJf8bXBieJFR2b-kBMTuOnVK6nrfWLwupaFgGHfeexjdXPICbf8duFxmWuJw&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"CW 超薄磁吸行動電源","a":"3C","w":["女友","男友"],"t":"超薄可上飛機，MagSafe 無線充","d":"超薄可上飛機，MagSafe 無線充。商品頁標示：CW極上超薄快充磁吸行動電源 可上飛機Wh標示 Magsafe無線充電 PD行動充 移動行充 迷你充電寶 隨身充 隨充。評分 4.94，已售 1萬+。","f":"通勤族、學生、上班族","s":"可上飛機Wh標示｜Magsafe無線充電｜PD行動充","pr":790,"pmax":1290,"sold":"1萬+","r":4.94},{"k":"n9205564897","u":"https://shopee.tw/universal-link/product/11469892/9205564897?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyx8WSANoL6zMznGOX6M_hm6RDsuQxLJw_I08KOMbHutgpDqrybhCSzZQe3d_p3TmdqBIyCaNnG1-ezmVT5dGbSNkq7R0_SNN030lC8GOc-YCrvrIWUOvoRPkWACqaigcbBIltTdKUOJDWXjzCG95Jt52uarjMktqg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"TAKEWAY 黑隼機車手機架","a":"3C","w":["男友"],"t":"減震機車手機架，有無線充電款","d":"減震機車手機架，有無線充電款。商品頁標示：[/]TAKEWAY黑隼手機架 AnvR逆磁浮/AnvPro雙磁浮減震/無線充電/ 黑隼2 機車減震手機支架。評分 4.97，已售 7萬+。","f":"通勤族、學生、上班族","s":"AnvR逆磁浮｜AnvPro雙磁浮減震｜無線充電","pr":1190,"pmax":4780,"sold":"7萬+","r":4.97},{"k":"n24605558777","u":"https://shopee.tw/universal-link/product/9550504/24605558777?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzMlqJrGCGFXb98Ma0LtThOeV7jqNFZ3QogbeAfXMPNBEIKaYfdSWVjtlifVOuBo4qjEg6xFatgrLDyDcdBwdPXEAX-ylh7741MrqsV2GFUAg7QY1NyTTDFbXbBTtMmkKFSAoGgQHnlD9yR4sIDO16x6xOz_pOFFsE&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"POLYWELL Apple Watch 磁吸充電盤","a":"3C","w":["自己","女友"],"t":"編織線的手錶充電盤","d":"編織線的手錶充電盤。商品頁標示：POLYWELL Type-C磁吸無線手錶充電盤 編織線 適用Apple Watch 蘋果手錶 寶利威爾。評分 4.96，已售 1萬+。","f":"通勤族、學生、上班族","s":"POLYWELL｜編織線｜適用Apple","pr":200,"pmax":260,"sold":"1萬+","r":4.96},{"k":"n29162139774","u":"https://shopee.tw/universal-link/product/8172120/29162139774?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAy1WSEFB3pcIVuNH4_UE9hWcF_7JBMKwnd8TiJ-iw8YF1e6oaUwSeEcujqdDAurzq6D7XA-eSPN1ss6oXRtfKSivmn1BCpgLO_pc4WYkHMKRfoLECsVvIiBJcl56FdVzNKmrPkooA-r7ajcOmSblY012q7kJC_VPV0&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"馬丁 MagSafe 無線充電車用手機架","a":"3C","w":["男友","長輩"],"t":"開車邊導航邊充電","d":"開車邊導航邊充電。商品頁標示：【馬丁】Magsafe無線充電手機架 車用手機架 無線充電手機架 汽車手機架 汽車手機支架 車用手機支架 無線快充 手機。評分 4.97，已售 1萬+。","f":"通勤族、學生、上班族","s":"馬丁｜車用手機架｜無線充電手機架","pr":699,"pmax":699,"sold":"1萬+","r":4.97},{"k":"n20079790812","u":"https://shopee.tw/universal-link/product/16776486/20079790812?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAwXTQxqI0dx5xN-RtRBypwnvqtati_T9PYif32Eanpcc-RI0P5c8Qynww5Da29eqVa2Evh4Il9cbkyylktyehiF5Esqv7LO0hrYX87hd1ZHIJ3n2UWCGhatVeOtT_1xPutAbPn_W6b6unKRP3iaCtmKDEeKHgeVtfhB_Q&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"無線迷你自拍棒（附補光）","a":"3C","w":["女友","同事交換"],"t":"自帶腳架和補光燈","d":"自帶腳架和補光燈。商品頁標示：無線迷你自拍棒 適用直播/攝影/拍照 三腳架 藍芽自拍器 美顏自拍神器 手機腳架 藍牙自拍棒 冷暖補光燈 迷你自拍桿。評分 4.87，已售 5萬+。","f":"通勤族、學生、上班族","s":"無線迷你自拍棒｜適用直播｜攝影","pr":169,"pmax":169,"sold":"5萬+","r":4.87},{"k":"n13409532392","u":"https://shopee.tw/universal-link/product/36474805/13409532392?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAxurvWzHgZ39TRxnBtTMF19RGsUXVNs1kQRenZ8mkN8tqIv1zjDKh9ukV9U-Pzpi3Wq_yZ_HGzUF5S1penVaJqlxVLtzQWFhKN4gD1PJ8iSELgoWi7DcWLLSLuK3zPZDU6Q6EqVygvyx4F_me6WaUAuXkGPLm1n6Q7nNQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"FJ 七段伸縮補光自拍桿","a":"3C","w":["女友","同事交換"],"t":"七段伸縮，附 LED 補光","d":"七段伸縮，附 LED 補光。商品頁標示：【FJ】MINI七段伸縮補光自拍桿 自帶腳架 攝影級LED補光燈 藍芽自拍桿 補光燈自拍桿 自拍桿 補光燈自拍棒 補光燈。評分 4.9，已售 5萬+。","f":"通勤族、學生、上班族","s":"FJ｜自帶腳架｜攝影級LED補光燈","pr":179,"pmax":179,"sold":"5萬+","r":4.9},{"k":"n24383683311","u":"https://shopee.tw/universal-link/product/3979153/24383683311?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyBvNx5KlZgsE7EDGPHDo4NeiTbJA-vqO5Fo-4alSePb36m1CO3mBEkvKj8GWr3IdIhNrk5kYg-wNm8uocNiTpV1WokjRaXjflGS6-4Nc18tc2IO41oIuU8mMxBfaIqWiJpQHOX32DBR_sRF6UNWt4x_Gf_rQATnHs&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"聆翔 電競鍵盤滑鼠組","a":"3C","w":["男友"],"t":"一組買齊鍵盤和滑鼠","d":"一組買齊鍵盤和滑鼠。商品頁標示：聆翔 DTA-G200 有線電競鍵盤 滑鼠組 機械手感 電競 RGB 鼠標套裝 懸浮鍵帽 遊戲鍵盤 聆翔旗艦店。評分 4.9，已售 1萬+。","f":"通勤族、學生、上班族","s":"聆翔｜DTA-G200｜有線電競鍵盤","pr":429,"pmax":543,"sold":"1萬+","r":4.9},{"k":"n9929888419","u":"https://shopee.tw/universal-link/product/8908342/9929888419?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAwwy16NdPZf3IHdkTvE_Y7sSYN0iiUNaOFw4k3AbmJ8gQY6XvQ3XjgSFybmJIDo8cO8vl310VJXN5C3uyMKWa9XpLtMxi6c4RwOzSiOCwtyiKgQ63OXY58s7mYgZ3WWU38atqg5DZtba20J5TCuGzZ20zXEp1mx&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"宏晉 HJ-521 電競機械鍵盤","a":"3C","w":["男友"],"t":"注音雷雕，有青軸紅軸","d":"注音雷雕，有青軸紅軸。商品頁標示：宏晉 HJ-521 電競機械式鍵盤 鍵盤 電競鍵盤 機械鍵盤 機械式鍵盤 雷雕注音 呼吸燈 青軸 紅軸 茶軸 黑軸。評分 4.94，已售 2萬+。","f":"通勤族、學生、上班族","s":"宏晉｜HJ-521｜電競機械式鍵盤","pr":890,"pmax":890,"sold":"2萬+","r":4.94},{"k":"n29056843896","u":"https://shopee.tw/universal-link/product/599821046/29056843896?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAxDqNucW6r-4H4m7yH1Sh8JK8NI0_ZItclF3PcFBGM2e1DVae3xOntxviycZR4-iTTRpn6xYZavbGA_d-P92a21D0mtL8jrklmADBPsXkZbA71pZ61BKWe_nQkWOEvCx3Z_6ObvuIPBU3n7yef8_wfNNSGcr-YxZ0RlGBgx&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"Foxxray HKM-88 RGB 機械鍵盤","a":"3C","w":["男友"],"t":"RGB 燈效，可自訂巨集","d":"RGB 燈效，可自訂巨集。商品頁標示：【Foxxray】HKM-88 霓彩機械鍵盤 1677萬色RGB 電競 青軸 紅軸 巨集 驅動自定義 五千萬次按鍵壽命。評分 4.97，已售 6,000+。","f":"通勤族、學生、上班族","s":"Foxxray｜HKM-88｜霓彩機械鍵盤","pr":1090,"pmax":1190,"sold":"6,000+","r":4.97},{"k":"n42717404265","u":"https://shopee.tw/universal-link/product/48032592/42717404265?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAwM5Z284nsDSfgnrhsyLrbn2XL3kdFuvuH8z0BgcCKE2PJ-05VbZ06LJNjfdwnPnQ62g_sijFNRMstD1UDDj9MtJslgw6x7JpyTEdh-VtZtpO3UNiNvkA1P3qy8-ntH0F9WoQ6fgpEzj5ueHr2Kj02mERLlKK76Qe_iAg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"羅技 K98M 無線機械鍵盤","a":"3C","w":["男友"],"t":"羅技無線機械鍵盤","d":"羅技無線機械鍵盤。商品頁標示：Logitech 羅技 K98M 無線機械鍵盤。評分 4.98，已售 4,000+。","f":"通勤族、學生、上班族","s":"Logitech｜羅技｜K98M","pr":2690,"pmax":5680,"sold":"4,000+","r":4.98},{"k":"n8280472812","u":"https://shopee.tw/universal-link/product/30032531/8280472812?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwZKfqwHYffFC3IqqJQs9XD9oDPxu63ghEjseLLu6MnymxnHNKAc2eStzQk6GAOt2vy6kW_-dzaJGiGZSw_1wBGg0I9jDteALsiY6GHGDg9Y0RBSW2JvKioPdufOK1-T2hglD3hCIRP_5kFDkwyuaqMahuZxem6H3s&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"六風扇筆電散熱支架","a":"3C","w":["自己","男友"],"t":"筆電降溫，打字角度也比較好","d":"筆電降溫，打字角度也比較好。商品頁標示：六風扇筆電散熱支架 適用筆電/平板/MacBook/筆記型電腦 筆電散熱器 防滑支架 筆電降溫 散熱支架。評分 4.91，已售 4萬+。","f":"通勤族、學生、上班族","s":"六風扇筆電散熱支架｜適用筆電｜平板","pr":359,"pmax":359,"sold":"4萬+","r":4.91},{"k":"n20935578758","u":"https://shopee.tw/universal-link/product/4031525/20935578758?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzaqd9hoLwUK6RgzEKNyjABHL9J1ECQZnHipVkrK-KElkLFltxwfvVY0Jlw4npEXpq31SgDBXTMiuF03H4Vc7PCcMqbU2Q7ngjcNgP8in-UhrP96p74S5yE1fqicUfrV1OQPvD3uv8Y-sXw_-Sp65V0bGq8ReSIXXI&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"鋁合金筆電直立收納架","a":"3C","w":["自己"],"t":"筆電闔上直立收，桌面變整齊","d":"筆電闔上直立收，桌面變整齊。商品頁標示：鋁合金 筆電架 筆電立架 筆電直立架 筆電收納架 筆電站立架 筆電收納 桌面收納架 散熱架。評分 4.98，已售 1萬+。","f":"通勤族、學生、上班族","s":"鋁合金｜筆電架｜筆電立架","pr":319,"pmax":379,"sold":"1萬+","r":4.98},{"k":"n28327442000","u":"https://shopee.tw/universal-link/product/10483373/28327442000?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAyh-V_zlmc893Nm4z8ni_yrz-sLojo6TbBxMQfaHJqhznXEaExWAD7Z33k5pyfKDOrSMrHct5vutpkE4_N2eJo7RfeNh8d59-Z5EeMZEOzsyOHHValF9NbZZ5YgpJ9625PEDSR88hWi5p1gYx9ivkStQui-ocr5w0x5fg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"主動降噪耳罩式藍牙耳機","a":"3C","w":["男友","女友"],"t":"藍牙 5.4，主動降噪，超長續航","d":"藍牙 5.4，主動降噪，超長續航。商品頁標示：主動降噪無線5.4藍芽耳罩式耳機 超長續航耳罩耳機 頭戴式耳機 無線藍牙耳機 電競耳機 ANC降噪藍芽耳機。評分 4.92，已售 1萬+。","f":"通勤族、學生、上班族","s":"超長續航耳罩耳機｜頭戴式耳機｜無線藍牙耳機","pr":508,"pmax":670,"sold":"1萬+","r":4.92},{"k":"n19375990946","u":"https://shopee.tw/universal-link/product/599821046/19375990946?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAwflH3xubJLwy-k-P7lgbcJeJ5TZa8mXtqAB9zsdZV5rSfITSX2J0w_yxhzVx6cD7XmrZdNUUpOm8501GZRAyECW9hK_-K_PGCRqCt4kLma9EruNFTlbENzI7baG_XBkUOQIXy8xNmnQe97T_VVEZYs7T2QqNi6VSqgSL74&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"FOXXRAY 波賽頓響狐 電競耳機","a":"3C","w":["男友"],"t":"虛擬 7.1 音效，加大耳罩","d":"虛擬 7.1 音效，加大耳罩。商品頁標示：FOXXRAY FXR-HAU-37 波賽頓響狐 USB 頭戴式電競耳機 加大厚耳罩 虛擬7.1音效 RGB光效。評分 4.95，已售 1萬+。","f":"通勤族、學生、上班族","s":"FOXXRAY｜FXR-HAU-37｜波賽頓響狐","pr":879,"pmax":879,"sold":"1萬+","r":4.95},{"k":"n26253783056","u":"https://shopee.tw/universal-link/product/3979153/26253783056?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwlCpFCH3p5w5Pa44Yg1WF2ZvTIT_VPbURu80T2ZLLifV1pZjxCLVG_qBcYcPDwK-WDA60zsLeh1UMNjWoJKJVzxw8tmvUXiwmNharHzyxvaijILAmYuwTgD9J6fb6ArirdgRASV8m5EpQQQ0NCvSKomVjwNhi3KxQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"聆翔 T4 耳罩式藍牙耳機","a":"3C","w":["同事交換","自己"],"t":"可插記憶卡，有線無線都能用","d":"可插記憶卡，有線無線都能用。商品頁標示：聆翔 T4 耳罩式藍芽耳機 記憶卡 藍牙耳機 有線耳機 頭戴式耳機 無線耳機 電競耳機 MP3 低延遲 聆翔旗艦店。評分 4.91，已售 1萬+。","f":"通勤族、學生、上班族","s":"聆翔｜T4｜耳罩式藍芽耳機","pr":319,"pmax":694,"sold":"1萬+","r":4.91},{"k":"n12139892855","u":"https://shopee.tw/universal-link/product/1982863/12139892855?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzPk1BexXvYqHwPG0p7krx13WVLQ4BTmzKqHwCHTM2rfc3_VWgVvBM-mBcescabcsAbhIPB9jHDyOr4zkX3yVms9wSjfonO4Dy-ZgBQSW9BH7ZMszPQaLRMBsaYRsU4Kp5N-hkoyMZA928xi9HihMJakjQFAt_FLOc&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"Q哥 氮化鎵快充頭","a":"3C","w":["自己","同事交換"],"t":"2 年保固，賣出 30 萬件以上","d":"2 年保固，賣出 30 萬件以上。商品頁標示：Q哥 2年保固 氮化鎵 快充頭 適用 三星 蘋果 iPhone 18 PD快充 充電器 充電頭 豆腐頭 B004。評分 4.96，已售 30萬+。","f":"通勤族、學生、上班族","s":"Q哥｜2年保固｜氮化鎵","pr":109,"pmax":529,"sold":"30萬+","r":4.96},{"k":"n12215417815","u":"https://shopee.tw/universal-link/product/16740752/12215417815?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAwdVR5cBrqJLCyznP3VOFjgol3WyTQX5n7eB8FKxFSn-dD7ShVdQbA6Y5fvSG1C3IU-i48Qc3gTeWh7aw48-TacIwsGRGooCb-TAHsTwAfdLzpoUTu2oe49X2K1C5TmncalNbgIovGSGI5Ac2PJncfn2HH5HHgsM8RSqA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"CW 45W 氮化鎵充電器","a":"3C","w":["自己"],"t":"45W，蘋果三星都能用","d":"45W，蘋果三星都能用。商品頁標示：CW氮化鎵充電器 PD快充頭Type C適用蘋果 三星iPhone 18 17 45W充電頭GaN插頭Usb豆腐頭30W。評分 4.96，已售 20萬+。","f":"通勤族、學生、上班族","s":"CW氮化鎵充電器｜PD快充頭Type｜C適用蘋果","pr":149,"pmax":699,"sold":"20萬+","r":4.96},{"k":"n12405225331","u":"https://shopee.tw/universal-link/product/9550504/12405225331?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwOuX2Oan2DN8MSe58xUlXKeS7hgSdP2-GmHgj3f7shqvjIKqPWSKcD0Oo-qDBqeEFqH6wX2uXzdh20i4Oq8tnOjnPJDPYavMq0GdercnntwPHqf9ySJA6qwOAMawn7nuHqftRjyvj8v71ZLNC5ng27WnXOTejOlww&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"POLYWELL 20W 雙孔快充頭","a":"3C","w":["自己"],"t":"雙孔 PD 快充豆腐頭","d":"雙孔 PD 快充豆腐頭。商品頁標示：POLYWELL PD雙孔快充頭 20W Type-C充電頭 充電器 豆腐頭 適用於蘋果iPhone 寶利威爾。評分 4.97，已售 9萬+。","f":"通勤族、學生、上班族","s":"POLYWELL｜PD雙孔快充頭｜20W","pr":190,"pmax":395,"sold":"9萬+","r":4.97},{"k":"n8988525387","u":"https://shopee.tw/universal-link/product/6077975/8988525387?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAzqkRO8nDVg8vbDuMM62B-Hdn5rJCk-XvtgiTWeoMWlX4yI7lmqOksRltsmgrRDZKILCjlmidwFt28n7DAHV4X94E-fEs_3-TfmQoKNCwsOIC8lCf023coAYCq-MiIini87kmR20RbPuz9iaymCOAaukeNPANXb&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"磁吸充電 LED 燈條","a":"3C","w":["自己"],"t":"宿舍、衣櫃、化妝都能用","d":"宿舍、衣櫃、化妝都能用。商品頁標示：可充電 磁吸式 LED燈條 小夜燈 宿舍燈 USB燈管 露營燈 USB燈條 檯燈 化妝燈 磁吸燈 星星小舖#。評分 4.94，已售 2萬+。","f":"通勤族、學生、上班族","s":"可充電｜磁吸式｜LED燈條","pr":175,"pmax":245,"sold":"2萬+","r":4.94},{"k":"n6703095986","u":"https://shopee.tw/universal-link/product/4634210/6703095986?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAzPTwsoFe-loLytHxZuGZNyWz6RAU8s9daIjR9OLp6FRXpFX7Br0CAVlyLJkMRVLHF2hdD07Bk0ObNMGlT0lJYLBFFpy6Z46Vjxnk8bZ5zlHlXnFdhcFMlIZQuZ3FgEYwwMaNsM8XUzHBFYaKR1H6-ioKQx7-Dx&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"ONAIR 磁吸補光自拍棒","a":"3C","w":["女友","男友"],"t":"鋁合金，可當三腳架","d":"鋁合金，可當三腳架。商品頁標示：ONAIR 藍芽自拍棒 自拍桿 磁吸 自拍棒 鋁合金 藍牙自拍棒 補光燈 三腳架 自拍腳架 自拍神器 附 充電線。評分 4.96，已售 3萬+。","f":"通勤族、學生、上班族","s":"ONAIR｜藍芽自拍棒｜自拍桿","pr":980,"pmax":1680,"sold":"3萬+","r":4.96},{"k":"n23523000470","u":"https://shopee.tw/universal-link/product/842698801/23523000470?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAzdv5bSHPKw_oJ9lSaSrAKi_Ni8LTxcJINOSutAd0BduKVcglATO6cCVRk1nAMPLz6rXkSjWWqZ3gAhcGN4cmxp1GwNjugGcJZ5vWwtvKSVGNrF3GlrHXiWvcAF1D14ZXOkFHYv0ASOgQc1_YrwsL1H3vepvwApg0DBlG9R&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"雲景 T-3208 專業三腳架","a":"3C","w":["自己","男友"],"t":"手機相機都能架，直播拍片","d":"手機相機都能架，直播拍片。商品頁標示：手機腳架 單反相機三腳架 雲景雲T-3208專業三腳架 手機腳架 直播 鋁合金腳架 藍芽 volg 佳能尼康索尼直播支架。評分 4.94，已售 2萬+。","f":"通勤族、學生、上班族","s":"手機腳架｜單反相機三腳架｜手機腳架","pr":269,"pmax":349,"sold":"2萬+","r":4.94},{"k":"n8710233492","u":"https://shopee.tw/universal-link/product/373962339/8710233492?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAwk2nA4QzCXRi0b7LecBvdV-oJFg9A6MHtRM7MWemFzupsWzjfPCXHbPTBHWn9U7u5ERPff2aP8OHBYpErayY2e_jf-Ed3vaXlLsUyXfCchdhZ1eWZEfKoy7ikAsE27BrlLksRj-IK_0oG1hO44m3Ju7xMjIPVEoqIR5A&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"無印風 500ml 香氛機","a":"居家","w":["同事交換","女友"],"t":"簡約外型的水氧機","d":"簡約外型的水氧機。商品頁標示：【500ml 無印風香氛機】芳香機 精油機 薰香機 水氧機 香薰機 擴香機 聖誕節禮物 聖誕禮物 交換禮物。評分 4.93，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"500ml｜無印風香氛機｜芳香機","pr":299,"pmax":299,"sold":"2,000+","r":4.93},{"k":"n5917006772","u":"https://shopee.tw/universal-link/product/227044089/5917006772?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAxVtVeEOcdSTtua1oWO4vqAf_iQ5cirQ3n_nfH1Cl8FG4X0-XnHEi551BsKpJqkY22lfVnLny3o42IQb-PrMeN0HM1tVgpdGX-2fEvYqjG_nhUQemwZ1sa5RI38WmMYUyt_VIj6xYPgBa5-BIgeG6ynx5XojuUwZNGrvg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"COCODOR 擴香補充瓶 200ml","a":"居家","w":["自己","女友"],"t":"韓國品牌，多種香味","d":"韓國品牌，多種香味。商品頁標示：【COCODOR】擴香補充瓶200ml - 多種香味選擇 韓國官方直營 ｜ 室內擴香 居家香氛 空間芳香。評分 4.96，已售 10萬+。","f":"租屋族、上班族、想改善生活的人","s":"COCODOR｜擴香補充瓶200ml｜多種香味選擇","pr":129,"pmax":129,"sold":"10萬+","r":4.96},{"k":"n25661338423","u":"https://shopee.tw/universal-link/product/1123556010/25661338423?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEggAAAAwcPNoglT_Jy0_u6nVyWpPqXoHN3zxkMzbBdeX8E5BxQ_beiq5hPFQ46qOgEa_O2R6ocWuK85AS4UkWmJkU5wUs0gyPfpOj4LMAEn16Jwo5bhDo6izpCp6A_bwdTVwrbw4Tg7X_f2kacqIGFc3S22ZcTiTNVhTeogMBEpEfFXU&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"Pavaruni 天然植物精油 10ml","a":"居家","w":["自己"],"t":"40 種香味可選","d":"40 種香味可選。商品頁標示：【美國Pavaruni】天然植物精油10ml 40種香薰精油 擴香 香精油。評分 4.94，已售 5萬+。","f":"租屋族、上班族、想改善生活的人","s":"美國Pavaruni｜天然植物精油10ml｜40種香薰精油","pr":149,"pmax":599,"sold":"5萬+","r":4.94},{"k":"n25705303309","u":"https://shopee.tw/universal-link/product/999981397/25705303309?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAzrgUo2PMpBuGTvisneEHvtQ-8Uq7jlzVSKfo2DDpD0XGZ6jx0TMT_YmfmOy3Fv0TkuvUaWhyCMo6_jFhNuMbFycySRWN2HAASwGQzVd7lrIXrpPd_VOCrQywfs62MvxO3C5TjjLFUFduUpC4cgSCG_vNGmEH9m98p170Lg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"OYOU+ 法蘭絨毯","a":"居家","w":["同事交換","自己"],"t":"可當披肩的保暖毯","d":"可當披肩的保暖毯。商品頁標示：OYOU+秋冬必備 法蘭絨毯保暖毯 午睡毯 空調毯 披肩毯 毯子 毛毯 小被子 懒人毯 法蘭絨毛毯 毛毯雙人 薄被。評分 4.95，已售 3,000+。","f":"租屋族、上班族、想改善生活的人","s":"OYOU+秋冬必備｜法蘭絨毯保暖毯｜午睡毯","pr":209,"pmax":579,"sold":"3,000+","r":4.95},{"k":"n21687243015","u":"https://shopee.tw/universal-link/product/801353703/21687243015?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAytoN3EkON0PwYb7nvlh6S0QgQcwFA6sYdDbKOJ_-zj5AA1i8Owa4OIN_yJNv8VcBuQLUFJ5OkveAv8PnAqNnXF6i4zVrhYnKfb7sKUjctxfyvI2D-ciyh7rXZoPzdWQUQ0j20zZtJlompWsv9FIEYtNAslozBsMBUoRXqQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"雙層加厚懶人披肩毯","a":"居家","w":["自己","長輩"],"t":"可以披在身上的毛毯","d":"可以披在身上的毛毯。商品頁標示：[雙層加厚] 車用毛毯 懶人披肩毛毯 懶人毯 保暖披肩 披肩毯 午睡毯 披風毛毯 懶人毛毯 披肩毛毯 毛毯 保暖毛毯。評分 4.93，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"[雙層加厚]｜車用毛毯｜懶人披肩毛毯","pr":173,"pmax":173,"sold":"2,000+","r":4.93},{"k":"n26920878831","u":"https://shopee.tw/universal-link/product/168770253/26920878831?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAwL0A9CnRFpUpdlQwma1lD99BR3Vbxx--haxnLy5d9k-MjQje4F7gohRPz6Pocq9Qa9N_mfSBuv-CB85xm92_eO0YU8mST3LhLdYHUG5ymw_qUUPTnLct0Oc8HCn7wkAGsdlXIYBJJaElRrkqCURhYK5HJv-_Qf0BSFpzBd&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"316 不鏽鋼分格便當盒","a":"居家","w":["自己","長輩"],"t":"食品級 316 不鏽鋼","d":"食品級 316 不鏽鋼。商品頁標示：316不鏽鋼 食品級便當盒 可微波飯盒 分格便當盒 加熱便當盒 食品級餐盒 保溫飯盒 學生餐盒 附餐具便當盒 食堂餐盤。評分 4.96，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"316不鏽鋼｜食品級便當盒｜可微波飯盒","pr":299,"pmax":339,"sold":"2,000+","r":4.96},{"k":"n18168195375","u":"https://shopee.tw/universal-link/product/12241182/18168195375?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAyAzdN6XBqIpLG6zCvgxnHnJJZSaaiu9WyoKFbQyhVREYgO-hDtkzo5d2b9iWzOUaznkRbiTKYntI8QaOqMkDQgLZb3pinxDHUQYuczOfsNdqEI-yqJRY5gKjMsQ56_5OLU0GF2QrS0YsCSf2Y1mWAFqxeySxEAZ3wWyA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"懶人手沖咖啡套組","a":"居家","w":["同事交換","自己"],"t":"手沖壺、濾杯、分享壺一次買齊","d":"手沖壺、濾杯、分享壺一次買齊。商品頁標示：【 懶人手沖】手沖套裝 304不銹鋼 手沖壺 咖啡濾杯 雲朵壺 下接壺 雲朵分享壺 手沖咖啡組 咖啡粉 手沖。評分 4.94，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"懶人手沖｜手沖套裝｜304不銹鋼","pr":365,"pmax":365,"sold":"2,000+","r":4.94},{"k":"n22101452848","u":"https://shopee.tw/universal-link/product/6824691/22101452848?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwZBZ1QQjZlyGgLWS7wLEOk_mExZOj2Nutevg4wV-61ZW7YEgSHGSvRyRA6PD9oPUnSJwCoFGokVUhz1-mUMYtzSbw9wWx6opPC3TP2J4pT-osnUyEQAnPW--Xy3efYkTha1u-IylEu_RcPZgMC0nIAIAYC1SEHESM&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"N.SPACE 月牙白手沖壺","a":"居家","w":["同事交換","自己"],"t":"細口鷹嘴壺，質感白色","d":"細口鷹嘴壺，質感白色。商品頁標示：【N.SPACE】月牙白手沖壺 白色質感 細口壺 鷹嘴壺 咖啡壺 手沖咖啡 掛耳咖啡手沖壺 咖啡手沖壺 咖啡溫度計。評分 4.94，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"N.SPACE｜月牙白手沖壺｜白色質感","pr":399,"pmax":470,"sold":"2,000+","r":4.94},{"k":"n12038309572","u":"https://shopee.tw/universal-link/product/75456118/12038309572?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAy_fi1T-XF7g2YzL7kSf3ebo4Oib2m9fJYSoMgx6NagFrBDWGdJszcPxdzJ7XScNoECVDuXdDjkWv7s9_c5NQjik1ygz6rNpEtLM6TRCWDrVVl1Rp-34ea6jI0ZwovzE_Hf6IsnhcLR0m46YHNxOwqs2_VCZOm1NqG1Gg&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"歌林 1.2L 溫度計細口快煮壺","a":"居家","w":["長輩","自己"],"t":"附溫度計，手沖茶都好用","d":"附溫度計，手沖茶都好用。商品頁標示：【Kolin】歌林1.2L溫度計細口不鏽鋼快煮壺KPK-MN1281 細嘴壺 咖啡壺 沖泡壺 手沖壺。評分 4.94，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"Kolin｜細嘴壺｜咖啡壺","pr":769,"pmax":769,"sold":"2,000+","r":4.94},{"k":"n28153416782","u":"https://shopee.tw/universal-link/product/16398754/28153416782?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAyGevqnTtJQ1qWwo02RBzEM_9OmBAo0fAiwvweB-j2RQJ4Z56Y45ZvpQxrHX7OFSDMo86om6QMnQ1FQSIa-HlR9pOIIIejSU-6fPY738Zg88gV7wnCUhpXOHYRTY2s6cyP9zDdyJhWkr4sqacW5ZZirUjcu3BCpi8BUiA&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"24 小時保溫快煮壺","a":"居家","w":["長輩","自己"],"t":"不鏽鋼保溫款，30 天試用","d":"不鏽鋼保溫款，30 天試用。商品頁標示：12h出貨 保溫快煮壺 110V熱水壺 24小時省電保溫 不鏽鋼快煮壺 電煮壺 雙層中空防。評分 4.81，已售 1萬+。","f":"租屋族、上班族、想改善生活的人","s":"12h出貨｜保溫快煮壺｜110V熱水壺","pr":399,"pmax":399,"sold":"1萬+","r":4.81},{"k":"n23474204781","u":"https://shopee.tw/universal-link/product/751557539/23474204781?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAzbzvwaiu9c2wQLKpqfg7BjMP5WFyhaHNH2TclIoVSUYO-Vo5vdNEYc1thYA_bRcoI8CMShb6bNjduhPuPtTtAOUk7maJ_uX__QvR0O_3wa5XzvzI2oFLEcxc6QGYTark3R7OqcuQK9GeQJafPm6kQe6kNQOaeo8RgOkM_8&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"歌林 2L 玻璃快煮壺","a":"居家","w":["長輩","自己"],"t":"玻璃壺身可以泡花茶","d":"玻璃壺身可以泡花茶。商品頁標示：【Kolin歌林】2L玻璃快煮壺(KPK-LN213G)｜新品 電茶壺 泡茶壺 花茶壺 壺蓋內襯不鏽鋼。評分 4.95，已售 7,000+。","f":"租屋族、上班族、想改善生活的人","s":"Kolin歌林｜新品｜電茶壺","pr":578,"pmax":578,"sold":"7,000+","r":4.95},{"k":"n24011347008","u":"https://shopee.tw/universal-link/product/9263548/24011347008?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAwiGF-BJ7d7IcFRygK1Z9EfGzOKU4zHh-J7ACZHWMMP4tfy7wrEV2nC8gPYxqXoitPB6UaNvdLnUvGJF0lb8l0btx_3_yLCR6AxmH8kQFg7sZdvq-_dAs-YyVD6W-QRxzM_R1LkO0Lt_y7S8u-USX_SO859CgEBll4&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"高硼矽玻璃電茶壺 2L","a":"居家","w":["長輩","自己"],"t":"藍光燒水，可煮茶","d":"藍光燒水，可煮茶。商品頁標示：公司貨 保固1年/免費試用30天【德國肖特高硼矽玻璃 】電茶壺 玻璃電茶壺 2L快煮壺 藍光燒水 煮水壺 熱水壺。評分 4.88，已售 6,000+。","f":"租屋族、上班族、想改善生活的人","s":"公司貨｜保固1年｜免費試用30天","pr":420,"pmax":420,"sold":"6,000+","r":4.88},{"k":"n25437139094","u":"https://shopee.tw/universal-link/product/1220856023/25437139094?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEggAAAAynj2jSZvBXsR3kBpObcqKcTAxXjAqekGdo9Ou0wxifHha4WphkCrR73Ui6qrwVNTKnk_ICiJsNR64t4Wrg3D-yBHkR5KhTsQeG-WUHVi6aQvwrZCalz3F2ptMIHsDr2MQQ3Dl6N1Rs68K0XsyG5RMeTEBupsVALgIDRwIUQvI&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"超薄人體感應燈","a":"居家","w":["自己","長輩"],"t":"晚上起床自動亮，衣櫃也能裝","d":"晚上起床自動亮，衣櫃也能裝。商品頁標示：當天寄出 超薄人體感應燈 LED燈 亮度調節 感應燈 三色燈光 磁吸燈 衣櫃燈 櫥櫃燈 氛圍燈 小夜燈 鋁材。評分 4.93，已售 5萬+。","f":"租屋族、上班族、想改善生活的人","s":"當天寄出｜超薄人體感應燈｜LED燈","pr":147,"pmax":331,"sold":"5萬+","r":4.93},{"k":"n6109591939","u":"https://shopee.tw/universal-link/product/6580551/6109591939?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAzRcEgUl4Z8M88uB816uhFbxzyenExd8kUW6FJ7kQm9EhPqhFmNc2D1RJdfSA20kngQ-ZURot_YtMd1U4DEs8YkpiX7R_szxMLkHghC1WGfB74OV2Syy0FGkMUZmkHKfagLnS-iNQIPcjxZe4whfStCu4W42WRY&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"透明抽屜收納櫃","a":"居家","w":["自己"],"t":"賣出 20 萬件以上的收納櫃","d":"賣出 20 萬件以上的收納櫃。商品頁標示：透明 抽屜 防塵 收納櫃 收納盒 收納箱 抽屜 收納櫃 收納 抽屜收納櫃 衣櫥收納 衣櫃收納 防塵 CC嚴選。評分 4.96，已售 20萬+。","f":"租屋族、上班族、想改善生活的人","s":"透明｜抽屜｜防塵","pr":57,"pmax":237,"sold":"20萬+","r":4.96},{"k":"n21492024203","u":"https://shopee.tw/universal-link/product/7668616/21492024203?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAyQHy2h7OBSFI1qLPj0J4DKX7Pk1JQiaMYu3NDu-SbWl7gYt_Dh1KcPfAe3yHTBuKqE7_RITgYHDNyX_y9slHPkVxtSRCnKdp2Nbw3C4SC07ULoaxml2Xe7aNfPTF5ZfcXFH87lcmWu54bM8m7jTpatpK7AzumGFPY&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"踩屎感室內拖鞋","a":"居家","w":["自己","同事交換"],"t":"厚底軟彈，賣出 10 萬件以上","d":"厚底軟彈，賣出 10 萬件以上。商品頁標示：『』 踩屎感拖鞋 拖鞋 室內拖鞋 居家拖鞋 踩屎感拖鞋男士夏季防臭室內家居靜音防滑居家用eva涼拖女士外穿。評分 4.93，已售 10萬+。","f":"租屋族、上班族、想改善生活的人","s":"『』｜踩屎感拖鞋｜拖鞋","pr":149,"pmax":169,"sold":"10萬+","r":4.93},{"k":"n23116194206","u":"https://shopee.tw/universal-link/product/511104568/23116194206?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAw3JpA55jh65yFOSThnejzjeS2RZ64mIILPK65AJ_QOKm4a06fnCEaT_Jz2VIRM8e3DRRUO2Ex3whnhuwvyrhkrZcCz4GG4pzVU4xQY16TygOpqPjajJ53rAdJjbHh3Ko9uwqamhFFtMrU_iukMJ0FfcuhyX_GHCbtIm8GD&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"樂維根 650ml 搖搖杯","a":"居家","w":["男友","自己"],"t":"台灣製，喝高蛋白很方便","d":"台灣製，喝高蛋白很方便。商品頁標示：【樂維根】650ML 樂飲杯 搖搖杯 運動水壺 蛋白粉搖搖杯 台灣製水壺 蛋白杯 高蛋白搖搖杯 搖搖杯台灣製 乳清搖搖杯。評分 4.97，已售 9萬+。","f":"租屋族、上班族、想改善生活的人","s":"樂維根｜650ML｜樂飲杯","pr":250,"pmax":250,"sold":"9萬+","r":4.97},{"k":"n25607471473","u":"https://shopee.tw/universal-link/product/244636887/25607471473?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEgAAAAAxOw5gNyLMbPtcSkcliKSSID-fNMU0UsRBpq0t_bcRFrYXxZyXXnEG3gVf7fqdq2Uf3syJUHRxOxVK_9xLCqJmRtI7sVFOYb8752j0EcScCqq4K0ejB8S5f3KsBD2LDgE3t93TVTJL0lMnjymCC32ESEwTVofgjOM9slMWc&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"陶瓷內膽咖啡保溫杯","a":"居家","w":["同事交換","自己"],"t":"陶瓷內膽，附吸管","d":"陶瓷內膽，附吸管。商品頁標示：陶瓷保溫杯 陶瓷咖啡杯 陶瓷保溫瓶 咖啡保溫杯 吸管保溫杯 保溫瓶 保溫杯 隨行杯 吸管杯。評分 4.91，已售 3萬+。","f":"租屋族、上班族、想改善生活的人","s":"陶瓷保溫杯｜陶瓷咖啡杯｜陶瓷保溫瓶","pr":188,"pmax":249,"sold":"3萬+","r":4.91},{"k":"n5274418233","u":"https://shopee.tw/universal-link/product/2784719/5274418233?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEegAAAAynY6KkyVNlofkfnPAp8w36Pv1GJyfKepFV_syMNEZqy8Mc1flotazx9BJpf7rNXIN5Od6imcwX6gZnXXWe-ZHTZdo-gOMx0AdRDIKxBlghzwNmoi9rNLsybLadsWuqmsjWj7SflzsA9YER13Kpks-52ZrPGjw2&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"FLAVOUR 寵物友善香氛蠟燭","a":"居家","w":["女友","同事交換"],"t":"標示寵物友善，可搭融蠟燈","d":"標示寵物友善，可搭融蠟燈。商品頁標示：【寵物友善】FLAVOUR 香氛蠟燭 融蠟燈 融燭燈 耶誕聖誕節 交換禮物 居家裝飾 芳香禮盒 入厝禮 簡約文青生日送禮。評分 4.99，已售 4,000+。","f":"租屋族、上班族、想改善生活的人","s":"寵物友善｜FLAVOUR｜香氛蠟燭","pr":269,"pmax":888,"sold":"4,000+","r":4.99},{"k":"n20163644868","u":"https://shopee.tw/universal-link/product/1975307/20163644868?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfAAAAAzlLXtB9NTMhbNWOT1Ffmrx9pezAsv2NpJT-suNsWNFn2O04s_qZRIb0mnAdZb1LIEVWvLeWIT6SlGKHjEfWGZLEZ-Fvr52dRG2MHGnPurPNHPdvYHKNFReacmo1oVIelBABPEjmwHGoq28ssC3yHhAdet1U3DoyyU&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"香氛蠟燭＋擴香禮盒","a":"居家","w":["女友","同事交換"],"t":"蠟燭、擴香、木托盤，附提袋","d":"蠟燭、擴香、木托盤，附提袋。商品頁標示：【高質感禮盒！贈牛皮提袋！】香氛蠟燭＋擴香精油＋木托盤 情人節禮物 禮物禮袋套裝 聖誕節 交換禮物 尾牙贈品 生日禮物。評分 4.94，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"高質感禮盒！贈牛皮提袋！｜情人節禮物｜禮物禮袋套裝","pr":590,"pmax":590,"sold":"2,000+","r":4.94},{"k":"n17180369478","u":"https://shopee.tw/universal-link/product/11494416/17180369478?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAyYUBO1aifZfvXN4CScUsZi5u1Xx4XGpnV3ki0pV6hJh4AMmaI0uWf-7XFdyUA55_w1wBNmh03wWOPCodC71L4xn3rLri4UPzZcjW2be4Mt3HlUjPxDZCAWR5o2Hk5dJ6OlO_ZU6Gbxz8QoZfCPq83Ut8A4kCzLTOdZEQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"芽米栗 香薰蠟燭禮盒","a":"居家","w":["女友","同事交換"],"t":"禮盒包裝，直接送人","d":"禮盒包裝，直接送人。商品頁標示：【芽米栗】最快 香薰蠟燭禮盒 香氛禮盒 香薰禮盒 蠟燭禮盒 香氛蠟燭 香氛蠟燭 蠟燭香氛 精油蠟燭 香氛蠟燭禮盒。評分 4.91，已售 2,000+。","f":"租屋族、上班族、想改善生活的人","s":"芽米栗｜最快｜香薰蠟燭禮盒","pr":340,"pmax":358,"sold":"2,000+","r":4.91},{"k":"n56310220200","u":"https://shopee.tw/universal-link/product/1349495876/56310220200?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEggAAAAyCVyM9M2HPuAqwEVc1BHTKMOJ0f2Bo4Eh1EKjENC69DegHz_qwUqYi5kR56mAL8NiFjkefVJJBhz3OzupkVvaAGcsZ6NoCCvX0Gt8mrjH7UBaW0gdUXEOGFEpBoCo4huGQY6NshLHhorU8g-KHTyMqIlaH0rhKsz-wU1nZ23A&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"Glad2Glow A 醇身體乳","a":"保養","w":["女友"],"t":"買 2 送 2，A 醇煥亮","d":"買 2 送 2，A 醇煥亮。商品頁標示：【買2送2】Glad2Glow A醇煥亮新生身體乳180ml 視黃醇撫紋緊緻絲滑身體乳 持久留香長效保濕補水滋潤。評分 4.94，已售 7,000+。","f":"在意保養的人","s":"買2送2｜Glad2Glow｜視黃醇撫紋緊緻絲滑身體乳","pr":269,"pmax":549,"sold":"7,000+","r":4.94},{"k":"n12498841663","u":"https://shopee.tw/universal-link/product/22286771/12498841663?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QACpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMc1TPTF0zl9lUk9doKYfbtNkYCBZaTm6dQ6q3WJIrnGYlyLtpSCE1-D6jy2YmlKEe_b7zxJZfI6lpwZ6fqmNpcGhlcnRleHTEfgAAAAz1WFgjOUYBfrX13KfXpoou6pzIarmjyxUHSe4ctBaaM1L6F5MXv7vK4zY-8KIG2Ox6W2glWKbfj6yK5XJC9xhx9VBnnLUgNccM-EAZ8atw9BylINd2_AO8wpkn72BMq6Qcy7dugj9UdVosN1M0FpBMNzOkXqD00PNQkQ&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_16378710040","n":"髮之鑰 健髮洗髮精","a":"保養","w":["自己","長輩"],"t":"510g 多入組","d":"510g 多入組。商品頁標示：【髮之鑰】髮根強韌啟動健髮洗髮精510g(2入/3入) 強韌活絡/控油/豐盈養護/蓬鬆/舒緩/INGRELUX。評分 4.98，已售 3萬+。","f":"在意保養的人","s":"髮之鑰｜3入)｜強韌活絡","pr":639,"pmax":899,"sold":"3萬+","r":4.98}];
+ITEMS.push(...NEW_ITEMS);
+document.querySelectorAll('.cnt').forEach(e=>e.textContent=ITEMS.length);
+
+const AISLES=['全部','保暖','3C','居家','保養','送禮','零食','寵物','親子'];
+const WHO=[['同事交換','交換禮物'],['男友','男友／老公'],['女友','女友／老婆'],['長輩','爸媽長輩'],['自己','犒賞自己']];
+const BUDGETS=[{k:'200 內',lo:0,hi:200},{k:'200–500',lo:200,hi:500},{k:'500–1000',lo:500,hi:1000},{k:'1000 以上',lo:1000,hi:1e9}];
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('zh-TW');
+const priceHTML=i=>`<small>$</small>${fmt(i.pr)}${i.pmax>i.pr?'<span class="up">起</span>':''}`;
+
+function card(it){
+  const b=document.createElement('button');b.type='button';b.className='card';
+  b.innerHTML=`<div class="ph"><img loading="lazy" width="400" height="400" alt=""></div>
+   <div class="body"><div class="aisle">${it.a}</div><h3></h3><p class="tagline"></p>
+   <div class="meta"><span class="price">${priceHTML(it)}</span><span class="rate"><span class="s">★</span> ${it.r.toFixed(2)} · 售 ${it.sold}</span></div>
+   <span class="more">看介紹 →</span></div>`;
+  b.querySelector('img').src='img/'+it.k+'.jpg';
+  b.querySelector('img').alt=it.n;
+  if(it.p){const f=document.createElement('span');f.className='flag';f.textContent='本季推薦';b.querySelector('.ph').appendChild(f);}
+  b.querySelector('h3').textContent=it.n;
+  b.querySelector('.tagline').textContent=it.t;
+  b.addEventListener('click',()=>openItem(it));
+  return b;
+}
+function fill(grid,list,emptyText){
+  grid.replaceChildren(...(list.length?list.map(card):[Object.assign(document.createElement('div'),{className:'empty',textContent:emptyText})]));
+}
+
+// detail sheet
+const dlg=$('#dlg');
+function openItem(it){
+  $('#d-img').src='img/'+it.k+'.jpg';$('#d-img').alt=it.n;
+  $('#d-aisle').textContent=it.a+(it.p?' · 本季推薦':'');
+  $('#d-name').textContent=it.n;
+  $('#d-rate').innerHTML=`<span class="s">★</span> ${it.r.toFixed(2)}　已售 ${it.sold}`;
+  $('#d-desc').textContent=it.d;
+  $('#d-fit').textContent=it.f;
+  $('#d-spec').textContent=it.s;
+  $('#d-price').innerHTML=priceHTML(it);
+  $('#d-go').href=it.u||(S+it.k);
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+}
+$('#d-close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+
+// hero stack
+['gRvE3Ixll','2BGj0oDFiu','9V3JkINhAD'].forEach(k=>{const it=ITEMS.find(i=>i.k===k);const f=document.createElement('figure');
+  f.innerHTML=`<img width="400" height="400" alt=""><figcaption></figcaption>`;f.querySelector('img').src='img/'+k+'.jpg';f.querySelector('img').alt=it.n;
+  f.querySelector('figcaption').innerHTML=`${it.n.length>8?it.n.slice(0,8)+'…':it.n} <span class="num">$${fmt(it.pr)}</span>`;
+  f.tabIndex=0;f.addEventListener('click',()=>openItem(it));f.addEventListener('keydown',e=>{if(e.key==='Enter')openItem(it)});$('#stack').appendChild(f);});
+
+// picks
+fill($('#pick-grid'),ITEMS.filter(i=>i.p).sort((a,b)=>a.pr-b.pr),'');
+
+// finder
+let who='同事交換',bud=1;
+try{const s=JSON.parse(localStorage.getItem('xw-finder')||'{}');if(WHO.some(w=>w[0]===s.who))who=s.who;if(s.bud>=0&&s.bud<4)bud=s.bud;}catch(e){}
+function opts(row,labels,isOn,onPick){
+  labels.forEach((l,i)=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=l;b.setAttribute('aria-pressed',isOn(i));
+    b.addEventListener('click',()=>{onPick(i);row.querySelectorAll('.opt').forEach((c,j)=>c.setAttribute('aria-pressed',isOn(j)));runFinder();});row.appendChild(b);});
+}
+opts($('#who-row'),WHO.map(w=>w[1]),i=>WHO[i][0]===who,i=>who=WHO[i][0]);
+opts($('#budget-row'),BUDGETS.map(b=>b.k),i=>i===bud,i=>bud=i);
+function runFinder(){
+  try{localStorage.setItem('xw-finder',JSON.stringify({who,bud}));}catch(e){}
+  const b=BUDGETS[bud];const label=WHO.find(w=>w[0]===who)[1];
+  const list=ITEMS.filter(i=>i.w.includes(who)&&i.pr>=b.lo&&i.pr<b.hi).sort((x,y)=>(y.p||0)-(x.p||0)||y.r-x.r).slice(0,8);
+  $('#finder-note').innerHTML=list.length?`<b>${label}</b>、預算 <b>${b.k}</b>：幫你挑出 ${list.length} 樣。`:'';
+  fill($('#finder-grid'),list,'這個組合目前沒有適合的商品，換一個預算看看。');
+}
+runFinder();
+
+// shelf
+let aisle='全部';
+const tabs=$('#tabs');
+AISLES.forEach(a=>{const t=document.createElement('button');t.className='tab';t.type='button';t.setAttribute('role','tab');
+  const n=a==='全部'?ITEMS.length:ITEMS.filter(i=>i.a===a).length;t.textContent=`${a} ${n}`;t.dataset.a=a;t.setAttribute('aria-selected',a===aisle);
+  t.addEventListener('click',()=>{aisle=a;tabs.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.a===a));runAll();});tabs.appendChild(t);});
+$('#sort').addEventListener('change',runAll);
+function runAll(){
+  const s=$('#sort').value;
+  const list=ITEMS.filter(i=>aisle==='全部'||i.a===aisle).sort((x,y)=>s==='price'?x.pr-y.pr:s==='price-d'?y.pr-x.pr:y.r-x.r);
+  fill($('#all-grid'),list,'');
+}
+runAll();
+// ===== 選物小幫手：把一句話拆成「對象、預算、興趣、不要的東西」，再從商品裡挑最合的 =====
+const CN_NUM={'一':1,'兩':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'半':0.5};
+function parseMoney(t){
+  t=t.replace(/[,，]/g,'');
+  t=t.replace(/([一兩二三四五六七八九十])千/g,(m,a)=>CN_NUM[a]*1000).replace(/([一兩二三四五六七八九])百/g,(m,a)=>CN_NUM[a]*100)
+     .replace(/(\d+(?:\.\d+)?)\s*[kK千]/g,(m,a)=>Math.round(parseFloat(a)*1000)).replace(/千元|一千/g,'1000');
+  let lo=0,hi=1e9,label='';
+  let m=t.match(/(\d{2,5})\s*(?:-|~|～|到|至)\s*(\d{2,5})/);
+  if(m){lo=+m[1];hi=+m[2];label=`${lo}–${hi}`;return {lo,hi,label};}
+  m=t.match(/(\d{2,5})\s*(?:元|塊)?\s*(以下|以內|內|之內|有找|不到)/);
+  if(m){hi=+m[1];label=`${hi} 以內`;return {lo:0,hi,label};}
+  m=t.match(/(\d{2,5})\s*(?:元|塊)?\s*(以上|起跳)/);
+  if(m){lo=+m[1];label=`${lo} 以上`;return {lo,hi:1e9,label};}
+  m=t.match(/(\d{2,5})\s*(?:元|塊)?\s*(左右|上下|附近)?/);
+  if(m&&(/預算|元|塊|左右|上下|價/.test(t)||+m[1]>=50)){const v=+m[1];return {lo:Math.round(v*0.6),hi:Math.round(v*1.15),label:`${v} 左右`};}
+  return null;
+}
+const WHO_RULES=[
+  {re:/男友|男朋友|老公|先生|男生|哥|弟|男同事|爸|父親|阿公|爺爺/,w:'男友',label:'男生'},
+  {re:/女友|女朋友|老婆|太太|女生|閨蜜|姊|姐|妹|女同事|媽|母親|阿嬤|奶奶/,w:'女友',label:'女生'},
+  {re:/爸|媽|父母|長輩|阿公|阿嬤|爺爺|奶奶|公婆|岳父|岳母|老師|主管|老闆/,w:'長輩',label:'長輩'},
+  {re:/交換禮物|同事|朋友|聚會|尾牙|抽獎|不知道送誰|男女都有|男女通用/,w:'同事交換',label:'交換禮物'},
+  {re:/自己|犒賞|自用|我想買/,w:'自己',label:'自己'}
+];
+// 興趣 → 會加分的字
+const LIKE_RULES=[
+  {re:/咖啡/,k:['咖啡','濾掛','手沖','保溫杯','隨行杯'],say:'愛喝咖啡'},
+  {re:/茶/,k:['茶','保溫杯','快煮壺','電茶壺'],say:'愛喝茶'},
+  {re:/手搖|珍奶|飲料/,k:['珍奶','吸管','保溫杯'],say:'愛喝手搖'},
+  {re:/開車|車子|新車/,k:['車用','車載','手機架','汽車'],say:'有在開車'},
+  {re:/騎車|機車|摩托|外送/,k:['機車','手套','防風','防水','機車手機架'],say:'騎車通勤'},
+  {re:/遊戲|電競|打game|電腦|宅/,k:['電競','滑鼠','鍵盤','耳機','耳罩'],say:'喜歡打遊戲'},
+  {re:/運動|健身|跑步|瑜珈|重訓/,k:['運動','瑜珈','彈力','跳繩','搖搖杯','水壺','智慧手錶','按摩'],say:'喜歡運動'},
+  {re:/怕冷|冷|保暖|寒流|手冰|腳冰/,k:['保暖','發熱','暖','刷毛','毛毯','電熱','毛帽','圍巾','手套','睡袍'],say:'怕冷'},
+  {re:/貓/,k:['貓抓','寵物','逗貓','貓玩具','貓窩'],say:'有養貓'},{re:/狗/,k:['狗玩具','狗窩','寵物'],say:'有養狗'},
+  {re:/寶寶|嬰兒|新生兒|彌月/,k:['新生兒','寶寶'],say:'家裡有寶寶'},
+  {re:/小孩|小朋友|孩子|兒童/,k:['積木','拼圖','泡澡球','扭扭','黏土','桌遊','兒童'],say:'送小朋友'},
+  {re:/通勤|追劇|音樂|聽歌|捷運/,k:['耳機','降噪','藍牙','喇叭','行動電源'],say:'通勤追劇'},
+  {re:/拍照|自拍|網美|直播|旅行|出國/,k:['自拍','三腳架','補光','行動電源','收納'],say:'喜歡拍照出遊'},
+  {re:/香|香氛|蠟燭|放鬆|療癒/,k:['香氛','蠟燭','擴香','精油','水氧','香膏'],say:'喜歡香氛'},
+  {re:/保養|乾|脫皮|皮膚|美妝|化妝/,k:['護手霜','身體乳','面膜','保濕','護唇','髮膜','化妝','乳液'],say:'在意保養'},
+  {re:/睡|失眠|枕頭|累/,k:['枕','睡','熱敷','毛毯','電熱毯'],say:'想睡得好'},
+  {re:/上班|辦公室|久坐|肩頸/,k:['熱敷','保溫杯','暖手','香膏','筆電','支架','濾掛'],say:'上班族'},
+  {re:/手機|3c|科技|充電/i,k:['行動電源','充電','快充','手機','支架','耳機'],say:'喜歡 3C'},
+  {re:/吃|零食|嘴饞|伴手禮|甜/,k:['咖啡','蛋捲','堅果','肉條','巧克力','牛軋糖','鳳梨酥','餅乾','果乾','茶包'],say:'愛吃'},
+  {re:/可愛|搞怪|好笑|有趣/,k:['卡皮巴拉','可愛','造型','貓耳','小熊','積木','睡袍'],say:'喜歡可愛有趣的'},
+  {re:/實用/,k:[],say:'要實用'},
+  {re:/飾品|項鍊|手鍊|耳環|首飾/,k:['項鍊','手鍊','耳環','飾品'],say:'喜歡飾品'}
+];
+const NO_RULES=[
+  {re:/不要[^，。,\s]{0,4}(香|香氛|蠟燭)/,k:['香氛','蠟燭','擴香','精油','香膏','香水']},
+  {re:/不要[^，。,\s]{0,4}(杯|保溫杯|馬克杯)/,k:['保溫杯','隨行杯','杯']},
+  {re:/不要[^，。,\s]{0,4}(吃|食物|零食)/,k:['咖啡','蛋捲','堅果','肉條','巧克力','牛軋糖','鳳梨酥','餅乾','果乾','茶包']},
+  {re:/不要[^，。,\s]{0,4}(保養|彩妝|美妝)/,k:['護手霜','身體乳','面膜','乳液','護唇','髮膜','洗髮','化妝','卸妝']},
+  {re:/不要[^，。,\s]{0,4}(3c|電子)/i,k:['耳機','行動電源','充電','滑鼠','鍵盤','喇叭','手錶','支架']},
+  {re:/不要[^，。,\s]{0,4}(衣服|穿的)/,k:['發熱衣','睡衣','睡袍','褲','背心','外套','大學T']}
+];
+function textOf(i){return (i._txt=i._txt||[i.n,i.t,i.d,i.f,i.s,i.a].join(' '));}
+function recommend(q){
+  const money=parseMoney(q);
+  const whos=WHO_RULES.filter(r=>r.re.test(q));
+  const qLike=q.replace(/不要[^，。,\s]{0,6}/g,' ');
+  const likes=LIKE_RULES.filter(r=>r.re.test(qLike));
+  const nos=NO_RULES.filter(r=>r.re.test(q)).flatMap(r=>r.k);
+  let pool=ITEMS.filter(i=>!nos.some(k=>textOf(i).includes(k)));
+  if(money)pool=pool.filter(i=>i.pr>=money.lo&&i.pr<=money.hi);
+  const scored=pool.map(i=>{let s=0,why=[];
+    for(const w of whos){if(i.w.includes(w.w)){s+=3;}}
+    for(const l of likes){const hit=l.k.find(k=>textOf(i).includes(k));if(hit){s+=5;why.push(l.say);}}
+    if(likes.some(l=>l.say==='要實用')&&['保暖','3C','居家'].includes(i.a))s+=1;
+    s+=(i.p?1.5:0)+(i.r-4.7)*4;
+    if(money){const mid=(money.lo+Math.min(money.hi,money.lo*3||money.hi))/2;s-=Math.abs(i.pr-mid)/Math.max(mid,1)*1.2;}
+    return {i,s,why:[...new Set(why)]};
+  }).sort((a,b)=>b.s-a.s);
+  // 同一分類最多 2 件，讓推薦有變化
+  const realLikes=likes.filter(l=>l.k.length);
+  let out=[];
+  if(realLikes.length){const hit=scored.filter(o=>o.why.length);out=hit.slice(0,6);}
+  if(out.length<3){const cnt={};for(const o of out)cnt[o.i.a]=(cnt[o.i.a]||0)+1;
+    for(const o of scored){if(out.includes(o))continue;if((cnt[o.i.a]||0)>=2&&scored.length>8)continue;cnt[o.i.a]=(cnt[o.i.a]||0)+1;out.push(o);if(out.length>=6)break;}}
+  return {money,whos,likes,nos,out,pool:pool.length,cands:scored.slice(0,40).map(o=>o.i)};
+}
+function replyText(r,q){
+  const parts=[];
+  if(r.whos.length)parts.push('送'+[...new Set(r.whos.map(w=>w.label))].join('、'));
+  if(r.money)parts.push('預算 '+r.money.label);
+  const likeSay=r.likes.map(l=>l.say);if(likeSay.length)parts.push(likeSay.join('、'));
+  if(r.nos.length)parts.push('避開你說不要的');
+  if(!r.out.length)return '這個條件我找不到合適的商品。可以把預算放寬一點，或換個說法，例如「送媽媽 1000 左右 怕冷」。';
+  const head=parts.length?`了解，${parts.join('，')}。`:'我先挑幾樣大家最常買、評分最高的。';
+  const top=r.out[0];
+  return `${head}我最推「${top.i.n}」，${top.i.t}。其他幾樣也可以看看，點商品能看完整介紹。`;
+}
+function assistantInit(){
+  const log=document.querySelector('#chat-log'),form=document.querySelector('#chat-form'),inp=document.querySelector('#chat-input');
+  function bubble(who,html){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  function renderPicks(b,list){
+    const g=document.createElement('div');g.className='chat-picks';
+    list.forEach(o=>{const c=document.createElement('button');c.type='button';c.className='mini';
+      c.innerHTML=`<img alt="" width="96" height="96" loading="lazy"><span class="mn"></span><span class="mw"></span><span class="mp num"></span>`;
+      c.querySelector('img').src='img/'+o.i.k+'.jpg';c.querySelector('.mn').textContent=o.i.n;
+      c.querySelector('.mw').textContent=o.why;c.querySelector('.mp').innerHTML=priceHTML(o.i);
+      c.addEventListener('click',()=>openItem(o.i));g.appendChild(c);});
+    b.appendChild(g);
+  }
+  function suggest(b,q,r){
+    const more=document.createElement('div');more.className='chat-sugg';
+    ['再便宜一點','預算多一點','換成實用的','不要吃的'].forEach(s=>{const x=document.createElement('button');x.type='button';x.className='sugg';x.textContent=s;
+      x.addEventListener('click',()=>{let nq=q.replace(/\d{2,5}\s*(元|塊)?\s*(左右|以內|以下|內|上下|以上)?/,'').trim();const m=r.money;
+        if(s==='再便宜一點')nq+=m?` ${Math.max(50,Math.round((m.hi>=1e9?m.lo:m.hi)*0.5))} 以內`:' 300 以內';
+        if(s==='預算多一點')nq+=m?` ${Math.round((m.hi>=1e9?m.lo:m.hi)*1.8)} 左右`:' 1000 左右';
+        if(s==='換成實用的')nq=q+' 實用';
+        if(s==='不要吃的')nq=q+' 不要吃的';
+        ask(nq);});more.appendChild(x);});
+    b.appendChild(more);
+  }
+  async function ask(q){
+    q=q.trim();if(!q)return;
+    bubble('me',q.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])));
+    const r=recommend(q);
+    const b=bubble('bot','<p class="thinking">幫你挑選中…</p>');
+    let reply='',list=null;
+    try{
+      if(!r.cands.length)throw 0;
+      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+      const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+        body:JSON.stringify({q,items:r.cands.map(i=>({id:i.k,n:i.n,pr:i.pr,a:i.a,t:i.t}))})});
+      clearTimeout(tm);
+      if(!res.ok)throw 0;
+      const j=await res.json();
+      const byK=Object.fromEntries(ITEMS.map(i=>[i.k,i]));
+      list=(j.picks||[]).map(p=>({i:byK[p.id],why:p.why})).filter(o=>o.i);
+      if(!list.length)throw 0;
+      reply=j.reply||'';
+    }catch(e){
+      reply=replyText(r,q);
+      list=r.out.map(o=>({i:o.i,why:o.why.length?('因為'+o.why.join('、')):o.i.t}));
+    }
+    b.innerHTML='';const p=document.createElement('p');p.textContent=reply;b.appendChild(p);
+    if(list.length)renderPicks(b,list);
+    suggest(b,q,r);
+    log.scrollTop=log.scrollHeight;
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();ask(inp.value);inp.value='';});
+  document.querySelectorAll('.starter').forEach(s=>s.addEventListener('click',()=>ask(s.textContent)));
+  bubble('bot','<p>嗨，我是選物小幫手。跟我說要送誰、預算多少、對方喜歡什麼，我幫你從站上商品挑最合的。</p>');
+}
+
+assistantInit();
+</script>
+
+</body>
+</html>
