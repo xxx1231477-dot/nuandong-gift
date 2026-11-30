@@ -36,20 +36,22 @@ ${list}
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 600 },
+        generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 2048 },
       }),
     });
     if (!r.ok) { let msg = ""; try { msg = (await r.json())?.error?.message || ""; } catch {} return json({ error: "upstream", status: r.status, msg: String(msg).slice(0, 160) }, 502); }
     const data = await r.json();
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    const out = JSON.parse(text);
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) return json({ error: "no_json", finish: data?.candidates?.[0]?.finishReason || "", model: MODEL }, 502);
+    const out = JSON.parse(m[0]);
     const ids = new Set(items.map((i) => String(i.id)));
     const picks = (out.picks || []).filter((p) => ids.has(String(p.id))).slice(0, 6)
       .map((p) => ({ id: String(p.id), why: String(p.why || "").slice(0, 24) }));
     if (!picks.length) return json({ error: "no_picks" }, 502);
     return json({ reply: String(out.reply || "").slice(0, 200), picks });
   } catch (e) {
-    return json({ error: "fail" }, 502);
+    return json({ error: "fail", detail: String(e && e.message || e).slice(0, 120) }, 502);
   }
 };
 
