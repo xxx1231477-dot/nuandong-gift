@@ -1,0 +1,8 @@
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/*"
+  to = "https://voluble-croquembouche-9d5b96.netlify.app/:splat"
+  status = 200
+  force = true
