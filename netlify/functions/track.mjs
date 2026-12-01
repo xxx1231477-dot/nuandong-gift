@@ -6,6 +6,8 @@ export default async (req) => {
     const b = await req.json();
     const d = today();
     if (b.t === "view") await bump("v-" + d);
+    else if (b.t === "share") await bump("sh-" + d);
+    else if (b.t === "sopen") await bump("so-" + d);
     else if (b.t === "click" && /^[A-Za-z0-9]{1,20}$/.test(String(b.k))) { await bump("c-" + d); await bump("ck-" + b.k); }
   } catch {}
   return new Response(null, { status: 204 });

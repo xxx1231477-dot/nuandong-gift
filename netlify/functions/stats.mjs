@@ -8,8 +8,8 @@ export default async (req) => {
   const days = [];
   for (let i = 0; i < 14; i++) {
     const d = new Date(Date.now() + 8 * 3600e3 - i * 86400e3).toISOString().slice(0, 10);
-    const [v, a, af, c] = await Promise.all(["v-", "a-", "af-", "c-"].map((p) => s.get(p + d, { type: "json" })));
-    days.push({ d, views: v || 0, asks: a || 0, fallback: af || 0, clicks: c || 0 });
+    const [v, a, af, c, sh, so] = await Promise.all(["v-", "a-", "af-", "c-", "sh-", "so-"].map((p) => s.get(p + d, { type: "json" })));
+    days.push({ d, views: v || 0, asks: a || 0, fallback: af || 0, clicks: c || 0, shares: sh || 0, sopens: so || 0 });
   }
   const { blobs } = await s.list({ prefix: "ck-" });
   const clicks = (await Promise.all(blobs.map(async (b) => ({ k: b.key.slice(3), n: (await s.get(b.key, { type: "json" })) || 0 }))))

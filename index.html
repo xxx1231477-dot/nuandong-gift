@@ -6,6 +6,12 @@
 <meta name="description" content="交換禮物、送男友女友、寒流保暖：選物小幫手依預算和送禮對象挑出評分高的蝦皮商品。本站連結為蝦皮分潤連結。">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>暖冬選物櫃</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="暖冬選物櫃｜想不到送什麼 就問 AI 小幫手">
+<meta property="og:description" content="輸入送誰、預算、對方喜歡什麼，AI 從 160 多件評分高的商品挑給你，每樣都附理由。">
+<meta property="og:image" content="https://voluble-croquembouche-9d5b96.netlify.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;700;800&display=swap">
@@ -98,6 +104,8 @@ button{font:inherit;color:inherit}
 .mini .mw{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .mp{font-size:14px;font-weight:800;color:var(--accent)}
 .chat-sugg{display:flex;gap:6px;flex-wrap:wrap}
+.share-btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;align-self:flex-start}
+.share-note{font-size:12px;color:var(--muted,#667)}
 .sugg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
 .chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .chat-form input{flex:1;min-width:0;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
@@ -692,6 +700,33 @@ function assistantInit(){
         ask(nq);});more.appendChild(x);});
     b.appendChild(more);
   }
+  function shareBtn(b,q,list){
+    const btn=document.createElement('button');btn.type='button';btn.className='share-btn';btn.textContent='分享這份禮物清單';
+    const note=document.createElement('span');note.className='share-note';
+    btn.addEventListener('click',async()=>{
+      const u=new URL(location.origin+'/');u.searchParams.set('s',q.slice(0,60));u.searchParams.set('p',list.slice(0,6).map(o=>o.i.k).join(','));
+      u.searchParams.set('w',list.slice(0,6).map(o=>String(o.why||'').replace(/[|]/g,'').slice(0,24)).join('|'));
+      const url=u.toString(),text='「'+q.slice(0,40)+'」AI 幫我挑的禮物清單';
+      track({t:'share'});
+      try{if(navigator.share){await navigator.share({title:'暖冬選物櫃',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+      try{await navigator.clipboard.writeText(text+' '+url);note.textContent='連結已複製，貼給朋友就能看到同一份清單';}
+      catch(e){prompt('複製這個連結分享給朋友',url);}
+    });
+    const row=document.createElement('div');row.className='chat-sugg';row.appendChild(btn);row.appendChild(note);b.appendChild(row);
+  }
+  function openShared(){
+    const sp=new URLSearchParams(location.search);const ks=(sp.get('p')||'').split(',').filter(k=>/^[A-Za-z0-9]{1,20}$/.test(k));
+    if(!ks.length)return;
+    const byK=Object.fromEntries(ITEMS.map(i=>[i.k,i]));const ws=(sp.get('w')||'').split('|');
+    const list=ks.map((k,i)=>({i:byK[k],why:ws[i]||(byK[k]&&byK[k].t)||''})).filter(o=>o.i);
+    if(!list.length)return;
+    const q=(sp.get('s')||'').slice(0,60);
+    const b=bubble('bot','');const p=document.createElement('p');
+    p.textContent='朋友分享給你一份禮物清單'+(q?'：「'+q+'」':'')+'。你也可以在下面輸入自己的條件，讓 AI 幫你挑。';
+    b.appendChild(p);renderPicks(b,list);
+    track({t:'sopen'});
+    setTimeout(()=>{const a=document.querySelector('#assist');if(a)a.scrollIntoView({behavior:'smooth',block:'start'});},400);
+  }
   async function ask(q){
     q=q.trim();if(!q)return;
     bubble('me',q.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])));
@@ -715,13 +750,14 @@ function assistantInit(){
       list=r.out.map(o=>({i:o.i,why:o.why.length?('因為'+o.why.join('、')):o.i.t}));
     }
     b.innerHTML='';const p=document.createElement('p');p.textContent=reply;b.appendChild(p);
-    if(list.length)renderPicks(b,list);
+    if(list.length){renderPicks(b,list);shareBtn(b,q,list);}
     suggest(b,q,r);
     log.scrollTop=log.scrollHeight;
   }
   form.addEventListener('submit',e=>{e.preventDefault();ask(inp.value);inp.value='';});
   document.querySelectorAll('.starter').forEach(s=>s.addEventListener('click',()=>ask(s.textContent)));
   bubble('bot','<p>嗨，我是選物小幫手。跟我說要送誰、預算多少、對方喜歡什麼，我幫你從站上商品挑最合的。</p>');
+  openShared();
 }
 
 assistantInit();
