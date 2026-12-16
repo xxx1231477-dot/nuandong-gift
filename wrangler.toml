@@ -1,0 +1,7 @@
+name = "nuandong"
+pages_build_output_dir = "public"
+compatibility_date = "2025-06-01"
+
+[[r2_buckets]]
+binding = "ST"
+bucket_name = "rongrong-hq"

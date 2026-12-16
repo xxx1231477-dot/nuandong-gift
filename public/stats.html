@@ -31,7 +31,7 @@ async function load(key){
   try{if(!Object.keys(names).length){const h=await (await fetch('/')).text();const re=/(?:k:'|"k":")([A-Za-z0-9]+)(?:'|")[,][^}]*?(?:n:'|"n":")([^'"]+)/g;let m;while((m=re.exec(h)))names[m[1]]=m[2];}}catch(e){}
   const r=await fetch('/api/stats?key='+encodeURIComponent(key));
   if(r.status===401){$('#msg').textContent='密碼不對';return;}
-  if(r.status===503){$('#msg').textContent='Netlify 還沒設定 STATS_KEY';return;}
+  if(r.status===503){$('#msg').textContent='Cloudflare 還沒設定 STATS_KEY';return;}
   if(!r.ok){$('#msg').textContent='讀取失敗，稍後再試';return;}
   try{localStorage.setItem('xw-sk',key)}catch(e){}
   const j=await r.json();$('#msg').textContent='';$('#out').hidden=false;
